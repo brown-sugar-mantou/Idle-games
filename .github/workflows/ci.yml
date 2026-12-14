@@ -1,0 +1,40 @@
+# 《無限深淵》（Idle-games）純邏輯與版號自動化 CI
+# 零瀏覽器依賴，快速驗證 ?v= 快取版號一致性、0 循環依賴與全量純邏輯測試（含劇情驗證）
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+# 最小權限原則：僅需讀取程式碼
+permissions:
+  contents: read
+
+# 同分支／PR 連續推送時自動取消過期工作流，節省執行時間
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  logic-and-version:
+    name: 版號一致性與純邏輯回歸
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 檢出程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Node.js 22 環境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 檢查 ?v= 版號一致性與零循環依賴
+        run: npm run check:version
+
+      - name: 執行全量純邏輯測試與劇情資料驗證
+        run: npm run test:logic

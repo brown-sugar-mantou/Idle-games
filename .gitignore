@@ -7,3 +7,6 @@ assets/towns/layouts/prev/
 # 出圖附圖用的衍生檔（由 assets/ 轉檔產生，不入庫）
 refs/
 art/plaza/stitched_master.png
+
+# 主角切圖／驗證報告輸出目錄（避免未來新增衍生檔誤入庫；已追蹤檔維持不動）
+docs/protagonist/out/

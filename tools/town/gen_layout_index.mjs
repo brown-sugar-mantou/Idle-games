@@ -23,7 +23,8 @@ for (const f of fs.readdirSync(DIR).filter((x) => /^(ch\d+|plaza)\.json$/.test(x
   const mods = [];
   for (const b of L.buildings) if (b.sprite) { if (!fs.existsSync(ROOT + b.sprite.file)) missing.push(b.sprite.file); else mods.push([b.id, `./${b.sprite.file}?v=${VER}`]); }
   if (missing.length) { console.error(`第 ${L.chapter} 章缺少檔案，略過：${missing.join(', ')}`); continue; }
-  const tiles = isPlaza ? `\n    tiles: ${JSON.stringify({ size: 1024, overlap: 2, cols: 8, rows: 5, dir: './assets/towns/new/plaza/tiles/', ext: 'webp', version: VER, keyPrefix: 'plaza_tile' })},` : '';
+  // 用 '?v=NNN'.slice(3) 讓 bump_version.mjs 升版時同步更新圖塊版號，避免 layoutIndex.js 與 --check 飄移
+  const tiles = isPlaza ? `\n    tiles: { size: 1024, overlap: 2, cols: 8, rows: 5, dir: './assets/towns/new/plaza/tiles/', ext: 'webp', version: '?v=${VER}'.slice(3), keyPrefix: 'plaza_tile' },` : '';
   entries.push(`  ${isPlaza ? 10 : L.chapter - 1}: {\n    chapter: ${isPlaza ? "'plaza'" : L.chapter},\n    layout: './assets/towns/layouts/${f}?v=${VER}',\n    ground: './${ground}?v=${VER}',${tiles}\n    modules: ${JSON.stringify(mods)},\n  },`);
 }
 const src = `// 由 tools/town/gen_layout_index.mjs 產生，請勿手改。啟用新版面（融合主圖＋建築模組）的章節與其預載資源。\n// 沒列在這裡的章節維持舊版主城。\nexport const TOWN_LAYOUTS = {\n${entries.join('\n')}\n};\n`;

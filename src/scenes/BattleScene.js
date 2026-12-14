@@ -11,7 +11,6 @@ import { MAGE_SKILLS } from '../data/mageSkills.js?v=398';
 import { PALADIN_SKILLS } from '../data/paladinSkills.js?v=398';
 import { NECRO_SKILLS } from '../data/necroSkills.js?v=398';
 import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=398';
-import { RARITIES } from '../data/items.js?v=398';
 import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=398';
 import { effSkillLevel } from '../logic/skillLevel.js?v=398';
 import { petEnhanceMult } from '../logic/enhanceSystem.js?v=398';
@@ -27,6 +26,8 @@ import { PaladinVfxDirector } from '../vfx/PaladinVfxDirector.js?v=398';
 import { FloatingTextPool } from '../vfx/FloatingTextPool.js?v=398';
 import { ParticlePool } from '../vfx/ParticlePool.js?v=398';
 import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=398';
+import { LootFieldController } from '../combat/controllers/LootFieldController.js?v=398';
+import { BattleModeController } from '../combat/controllers/BattleModeController.js?v=398';
 import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=398';
 import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing, dir12Cid } from '../combat/HeroDir12.js?v=398';
 import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=398';
@@ -188,6 +189,8 @@ export class BattleScene extends Phaser.Scene {
     this.lethalFangsUntil = 0;
     this.mapKills = 0;
     this.respawnTimer = 0;
+    this.lootField = new LootFieldController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
+    this.battleMode = new BattleModeController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
   }
 
   init(data) {
@@ -3687,174 +3690,30 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  // ===== V342 副本（週首領／限時挑戰）：沿用無盡塔的獨立關卡機制（停止滾動刷怪、死亡不扣罰、結束回主城） =====
+  _getModeController() {
+    if (!this.battleMode) this.battleMode = new BattleModeController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
+    return this.battleMode;
+  }
+
+  // ===== V342 副本（週首領／限時挑戰）與無盡深淵爬塔（委派至 BattleModeController） =====
   startInstanceRun(def, attempt = 0) {
-    if (!def) return false;
-    const now = this.time?.now || 0;
-    if (attempt === 0) {
-      this.towerMode = true; this.towerClearing = true; this.towerSpawned = 1;
-      this.instance = { def, startedAt: now, endAt: now + def.timeSec * 1000, cleared: false, enraged: false, spawned: 0,
-        nextSummon: now + 9000, nextShield: now + 12000, nextBarrage: now + 3000, nextRegen: now };
-      this.monsterSkills?.clearAll();
-      this.clearAllMonsters();
-      this.collectAllGroundLoot?.();
-      this.syncMaxHp();
-      this.playerHp = this.playerMaxHp;
-      this.hero?.setPosition(MAP_W / 2, MAP_H / 2);
-    }
-    const inst = this.instance;
-    if (!inst || inst.def !== def) return false;
-    const banner = document.getElementById('tower-hud-banner'); if (banner) banner.classList.remove('hidden');
-    const fl = document.getElementById('tower-floor-lbl'); if (fl) fl.textContent = `${def.kind === 'weekly' ? '👑 週首領' : '⚔️ 限時挑戰'}・${def.name}`;
-    // 先組好全部怪物資料；若任一怪物的圖集尚未載入就整批稍後重試（避免只生出一部分、被誤判為通關）
-    const mobs = [];
-    if (def.kind === 'weekly') {
-      const boss = spawnSingleMonster(def.stage, true);
-      boss.name = `【週首領】${def.name}`;
-      boss.maxHp = def.bossHp; boss.hp = def.bossHp; boss.atk = Math.round(boss.atk * def.atkMult);
-      boss.isWeeklyBoss = true; boss.isInstance = true;
-      mobs.push({ mob: boss, ang: 0, x: this.hero.x + 360, y: this.hero.y });
-    } else {
-      for (let i = 0; i < def.mobs; i++) {
-        const mob = spawnSingleMonster(def.stage, i === def.mobs - 1);
-        mob.isInstance = true;
-        const ang = (Math.PI * 2 * i) / def.mobs;
-        const dist = 260 + (i % 4) * 50;
-        mobs.push({ mob, ang, x: Phaser.Math.Clamp(this.hero.x + Math.cos(ang) * dist, 280, MAP_W - 280), y: Phaser.Math.Clamp(this.hero.y + Math.sin(ang) * dist, 280, MAP_H - 240) });
-      }
-    }
-    let missing = 0;
-    for (const e of mobs) {
-      const k = this.getMobAtlasKey(e.mob.id);
-      if (k && !this.textures.exists(k)) {
-        missing++;
-        const mm = String(k).match(/^atlas_ch(\d+)$/);
-        if (mm) this.ensureChapterLoaded(Math.max(0, Number(mm[1]) - 1));
-      }
-    }
-    if (missing > 0) {
-      if (attempt >= 10) { this.exitTowerMode('怪物資源載入失敗，已安全撤退回主城。'); return false; }
-      this.time.delayedCall(1500, () => { if (this.instance === inst) this.startInstanceRun(def, attempt + 1); });
-      return true;
-    }
-    let spawned = 0;
-    for (const e of mobs) if (this.spawnMonsterInstance(e.mob, e.ang, e.x, e.y) !== null) spawned++;
-    inst.expected = mobs.length;
-    inst.spawned = spawned;
-    this.showBossAlertBanner?.(def.name);
-    return true;
+    return this._getModeController().startInstanceRun(def, attempt);
   }
 
   updateInstance(time) {
-    const inst = this.instance; if (!inst) return;
-    const def = inst.def;
-    const leftMs = Math.max(0, inst.endAt - time);
-    const alive = (this.monsters || []).filter((m) => m.hp > 0 && m.isInstance && !m.isMinion);
-    const tl = document.getElementById('tower-timer-lbl'); if (tl) tl.textContent = `⏱️ ${(leftMs / 1000).toFixed(1)}s`;
-    const ml = document.getElementById('tower-mobs-lbl'); if (ml) ml.textContent = def.kind === 'weekly' ? `首領 ${alive[0] ? Math.max(0, Math.round((alive[0].hp / alive[0].maxHp) * 100)) : 0}%` : `剩餘 ${alive.length} 隻`;
-    if (inst.cleared) return;
-    if (inst.spawned > 0 && inst.spawned === inst.expected && alive.length === 0) {
-      inst.cleared = true; inst.clearMs = Math.max(1, time - inst.startedAt);
-      this.callbacks?.onInstanceCleared?.(inst);
-      this.time.delayedCall(2600, () => { if (this.instance === inst) this.exitTowerMode('通關！返回主城。'); });
-      return;
-    }
-    if (leftMs <= 0) { this.exitTowerMode('時間耗盡，挑戰失敗！'); return; }
-    const boss = def.kind === 'weekly' ? alive.find((m) => m.isWeeklyBoss) : null;
-    if (!boss || !boss.sprite) return;
-    const mech = def.mechanic; const hpPct = boss.hp / Math.max(1, boss.maxHp);
-    if ((mech === 'enrage' || mech === 'chaos') && !inst.enraged && hpPct < 0.5) {
-      inst.enraged = true; boss.atk = Math.round(boss.atk * 1.6); boss.speed = Math.round((boss.speed || 100) * 1.25);
-      this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '💢 狂暴！', '#f87171', 20);
-      boss.sprite.setTint(0xff6b6b);
-    }
-    if ((mech === 'summon' || mech === 'chaos') && time >= inst.nextSummon) {
-      let made = 0;
-      for (let i = 0; i < 3; i++) {
-        const mob = spawnSingleMonster(def.stage, false);
-        mob.isInstance = true; mob.isMinion = true; mob.maxHp = Math.round(mob.maxHp * 0.6); mob.hp = mob.maxHp; mob.isAggressive = true;
-        const ang = (Math.PI * 2 * i) / 3 + Math.random();
-        if (this.spawnMonsterInstance(mob, ang, boss.sprite.x + Math.cos(ang) * 120, boss.sprite.y + Math.sin(ang) * 90) !== null) made++;
-      }
-      // 圖集尚未載入時 spawnMonsterInstance 會先觸發載入並回傳 null：稍後重試，不要白白等 14 秒
-      inst.nextSummon = time + (made > 0 ? 14000 : 1500);
-      if (made > 0) this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '👥 召喚爪牙！', '#fbbf24', 17);
-    }
-    if (mech === 'shield') {
-      if (time >= inst.nextShield) {
-        inst.nextShield = time + 18000; boss.invulnUntil = time + 4000; boss.sprite.setTint(0x93c5fd);
-        this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 110, '🛡️ 絕對護盾！', '#93c5fd', 18);
-      } else if (boss.invulnUntil && time >= boss.invulnUntil) { boss.invulnUntil = 0; boss.sprite.clearTint(); }
-    }
-    if ((mech === 'barrage' || mech === 'chaos') && time >= inst.nextBarrage) { inst.nextBarrage = time + (mech === 'chaos' ? 5000 : 3000); this.castBossRedCircle(boss); }
-    if (mech === 'regen' && hpPct < 0.7 && time >= inst.nextRegen) {
-      inst.nextRegen = time + 1000; boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * 0.015));
-      this.spawnFloatingText(boss.sprite.x, boss.sprite.y - 96, '+回復', '#4ade80', 13);
-    }
+    return this._getModeController().updateInstance(time);
   }
 
   exitInstance(reason = '') {
-    const inst = this.instance; if (!inst) return;
-    this.instance = null;
-    this.towerMode = false; this.towerClearing = false;
-    document.getElementById('tower-hud-banner')?.classList.add('hidden');
-    this.collectAllGroundLoot?.();
-    this.clearAllMonsters();
-    this.syncMaxHp();
-    this.playerHp = this.playerMaxHp;
-    this.callbacks?.onInstanceExit?.(inst, reason, !!inst.cleared);
+    return this._getModeController().exitInstance(reason);
   }
 
   startTowerRun(floor = 1, attempt = 0) {
-    // v327: 原本呼叫不存在的 this.clearMonsters()／this.spawnBossAt()，整個無盡塔一進入就拋錯、永遠無法通關。
-    this.towerMode = true;
-    this.towerFloor = Math.max(1, floor);
-    this.towerEndAt = (this.time?.now || 0) + 60000;
-    this.towerClearing = false;
-    this.towerSpawned = 0;
-    this.monsterSkills?.clearAll();
-    this.clearAllMonsters();
-    this.collectAllGroundLoot?.();
-
-    const banner = document.getElementById('tower-hud-banner');
-    if (banner) banner.classList.remove('hidden');
-    const fl = document.getElementById('tower-floor-lbl');
-    if (fl) fl.textContent = `🌀 無盡深淵 第 ${this.towerFloor} 層`;
-
-    const effStage = Math.min(100, Math.max(1, this.towerFloor * 3));
-    const scaleMult = Math.pow(1.16, this.towerFloor - 1);
-    const count = Math.min(12, 5 + Math.floor(this.towerFloor / 2));
-    let spawned = 0;
-    for (let i = 0; i < count; i++) {
-      const mob = spawnSingleMonster(effStage, i === count - 1);
-      mob.maxHp = Math.round(mob.maxHp * scaleMult);
-      mob.hp = mob.maxHp;
-      mob.atk = Math.round(mob.atk * (1 + (this.towerFloor - 1) * 0.1));
-      if (i === count - 1) mob.name = `【第${this.towerFloor}層守衛】${mob.name}`;
-      const ang = (Math.PI * 2 * i) / count;
-      const dist = i === count - 1 ? 340 : 250 + (i % 3) * 55;
-      const mx = Phaser.Math.Clamp(this.hero.x + Math.cos(ang) * dist, 280, MAP_W - 280);
-      const my = Phaser.Math.Clamp(this.hero.y + Math.sin(ang) * dist, 280, MAP_H - 240);
-      if (this.spawnMonsterInstance(mob, ang, mx, my) !== null) spawned++; // 圖集未載入時回傳 null，其餘成功情況回傳 undefined
-    }
-    this.towerSpawned = spawned;
-    if (spawned === 0) {
-      // 該章節怪物圖集尚未載入（spawnMonsterInstance 會先觸發載入並回傳 null）：稍後重試，避免「沒有怪物＝直接通關」
-      if (attempt >= 8) { this.exitTowerMode('怪物資源載入失敗，已安全撤退回主城。'); return; }
-      this.time.delayedCall(1500, () => { if (this.towerMode && this.towerFloor === Math.max(1, floor)) this.startTowerRun(floor, attempt + 1); });
-      return;
-    }
-    this.showBossAlertBanner?.(`無盡深淵 第 ${this.towerFloor} 層試煉`);
+    return this._getModeController().startTowerRun(floor, attempt);
   }
 
   exitTowerMode(reason = '') {
-    if (!this.towerMode) return;
-    if (this.instance) { this.exitInstance(reason); return; }
-    this.towerMode = false;
-    this.towerClearing = false;
-    document.getElementById('tower-hud-banner')?.classList.add('hidden');
-    this.collectAllGroundLoot?.();
-    this.callbacks?.onTowerExit?.(this.towerFloor, reason);
+    return this._getModeController().exitTowerMode(reason);
   }
 
   showBossAlertBanner(bossName) {
@@ -3949,25 +3808,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.instance) this.updateInstance(time);
 
     // 2.5 無盡深淵爬塔計時與通關判定
-    if (this.towerMode && !this.instance) {
-      const leftMs = Math.max(0, (this.towerEndAt || 0) - time);
-      const aliveCnt = (this.monsters || []).filter((m) => m.hp > 0).length;
-      const tl = document.getElementById('tower-timer-lbl');
-      const ml = document.getElementById('tower-mobs-lbl');
-      if (tl) tl.textContent = `⏱️ ${(leftMs / 1000).toFixed(1)}s`;
-      if (ml) ml.textContent = `剩餘 ${aliveCnt} 隻`;
-      if (aliveCnt === 0 && !this.towerClearing && (this.towerSpawned || 0) > 0) {
-        this.towerClearing = true;
-        this.callbacks?.onTowerFloorCleared?.(this.towerFloor);
-        this.time.delayedCall(2000, () => {
-          if (this.towerMode && this.scene?.isActive?.()) {
-            this.startTowerRun(this.towerFloor + 1);
-          }
-        });
-      } else if (leftMs <= 0 && aliveCnt > 0) {
-        this.exitTowerMode('時間耗盡，安全撤退回主城！');
-      }
-    }
+    if (this.towerMode && !this.instance) this._getModeController().updateTower(time);
 
     // 3. 首領每 6.5 秒施放地面紅圈預警重擊（演武場與木頭人全程禁止）
     if (!this.isTrainingMode && !this.trainingArena?.active && time >= (this._bossTelegraphAt || 0) && this.monsters?.length) {
@@ -4150,129 +3991,29 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  _getLootController() {
+    if (!this.lootField) this.lootField = new LootFieldController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
+    return this.lootField;
+  }
+
   findNearestGroundLoot(x, y) {
-    if (!this.groundLoot || !this.groundLoot.length) return null;
-    let best = null, bd = Infinity;
-    for (const l of this.groundLoot) {
-      const d = Math.hypot(l.x - x, l.y - y);
-      if (d < bd) { bd = d; best = l; }
-    }
-    return best;
+    return this._getLootController().findNearestGroundLoot(x, y);
   }
 
   spawnLootBeam(x, y, item) {
-    if (!item) return;
-    if (!this.groundLoot) this.groundLoot = [];
-    const r = RARITIES[item.rarity] || RARITIES.common;
-    const isMythic = item.rarity === 'mythic';
-    const isHigh = item.rarity === 'legendary' || item.rarity === 'rare' || item.rarity === 'set' || isMythic;
-    const lx = Phaser.Math.Clamp(x + Phaser.Math.Between(-28, 28), 220, MAP_W - 220);
-    const ly = Phaser.Math.Clamp(y + Phaser.Math.Between(-16, 22), 240, MAP_H - 220);
-
-    const beamH = isMythic ? 380 : (isHigh ? 210 : 135);
-    const beamW = isMythic ? 34 : (isHigh ? 20 : 12);
-    const beam = this.add.rectangle(lx, ly - beamH / 2, beamW, beamH, r.beam, isHigh ? 0.62 : 0.38)
-      .setBlendMode(Phaser.BlendModes.ADD).setDepth(4400);
-    const orb = this.add.circle(lx, ly - 4, isHigh ? 9 : 6, r.beam, 1)
-      .setStrokeStyle(2, 0xffffff).setDepth(4401);
-
-    const labelStr = item.isPet ? `${item.emoji || '🐾'} [寵物・${r.label}] ${item.name}` : `[${r.label}] ${item.name}`;
-    const tag = this.add.text(lx, ly - 42, labelStr, {
-      fontSize: (isHigh || item.isPet) ? '17px' : '16px', color: r.color, fontFamily: 'Noto Sans TC, sans-serif', fontStyle: 'bold',
-      stroke: '#000000', strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(4403);
-    const padW = Math.max(120, tag.width + 24);
-    const plate = this.add.rectangle(lx, ly - 42, padW, 30, 0x090b12, 0.92)
-      .setStrokeStyle(2, r.beam).setDepth(4402)
-      .setInteractive({ useHandCursor: true });
-
-    const lootObj = {
-      item, x: lx, y: ly, beam, orb, plate, tag,
-      spawnAt: this.time?.now || 0,
-      picked: false,
-    };
-
-    plate.on('pointerdown', (pointer) => {
-      pointer.event?.stopPropagation?.();
-      this.lootClickTarget = lootObj;
-      this.manualOverrideTimer = 0;
-    });
-
-    // 小幅彈跳落地效果
-    orb.y = ly - 26;
-    this.tweens.add({ targets: orb, y: ly - 4, duration: 280, ease: 'Bounce.easeOut' });
-    this.tweens.add({ targets: orb, y: '-=4', duration: 900, yoyo: true, repeat: -1, delay: 300 });
-    if (isHigh) {
-      this.tweens.add({ targets: beam, alpha: 0.35, duration: 850, yoyo: true, repeat: -1 });
-    }
-
-    window.__battleSfx?.playLootDrop?.(item.rarity, !!item.isPet);
-    // V340：掉落演出（可在設定關閉）。光柱以外的特效用 DOM 疊層，不增加 Phaser 負擔
-    if (isMythic) {
-      window.__lootFx?.mythic?.(item);
-      if (window.__gameSettings?.graphics?.lootFx !== false) {
-        const ring = this.add.circle(lx, ly - 4, 14, 0xfb7185, 0).setStrokeStyle(4, 0xfb7185, 0.9).setDepth(4399).setBlendMode(Phaser.BlendModes.ADD);
-        this.tweens.add({ targets: ring, scale: 7, alpha: 0, duration: 1100, repeat: 2, onComplete: () => ring.destroy() });
-      }
-    } else if (item.rarity === 'legendary' || item.rarity === 'set') {
-      window.__lootFx?.legendary?.(item);
-    }
-    this.groundLoot.push(lootObj);
+    return this._getLootController().spawnLootBeam(x, y, item);
   }
 
   pickupGroundLoot(loot, instant = false) {
-    if (!loot || loot.picked) return;
-    loot.picked = true;
-    const idx = this.groundLoot ? this.groundLoot.indexOf(loot) : -1;
-    if (idx >= 0) this.groundLoot.splice(idx, 1);
-    if (this.lootClickTarget === loot) this.lootClickTarget = null;
-
-    const r = RARITIES[loot.item.rarity] || RARITIES.common;
-    loot.beam?.destroy();
-    loot.plate?.destroy();
-    loot.tag?.destroy();
-
-    if (instant || !this.hero) {
-      loot.orb?.destroy();
-    } else {
-      this.spawnFloatingText(loot.x, loot.y - 24, `+ ${loot.item.name}`, r.color, 13);
-      this.tweens.add({
-        targets: loot.orb,
-        x: this.hero.x,
-        y: this.hero.y - 12,
-        scale: 0.25,
-        alpha: 0,
-        duration: 240,
-        ease: 'Cubic.easeIn',
-        onComplete: () => loot.orb?.destroy(),
-      });
-    }
-    if (!instant) window.__battleSfx?.playPickup?.();
-    this.callbacks?.onLootPickedUp?.(loot.item);
+    return this._getLootController().pickupGroundLoot(loot, instant);
   }
 
   updateGroundLoot(time) {
-    if (!this.groundLoot || !this.groundLoot.length || !this.hero) return;
-    for (let i = this.groundLoot.length - 1; i >= 0; i--) {
-      const l = this.groundLoot[i];
-      if (!l || l.picked) continue;
-      const stG = this.getState?.();
-      const eqPetG = getPetDef(stG?.equippedPetId);
-      const eqRecG = (stG?.pets || []).find((x) => x.petId === eqPetG?.id);
-      const pickDist = getPetPickupRadius(eqPetG, eqRecG?.upgradeLevel || 0);
-      const d = Math.hypot(this.hero.x - l.x, this.hero.y - l.y);
-      const dp = this.petBuddy?.visible ? Math.hypot(this.petBuddy.x - l.x, this.petBuddy.y - l.y) : Infinity;
-      if (d <= pickDist || dp <= 64 || (time - l.spawnAt) > 60000) {
-        this.pickupGroundLoot(l, false);
-      }
-    }
+    return this._getLootController().updateGroundLoot(time);
   }
 
   collectAllGroundLoot() {
-    if (!this.groundLoot || !this.groundLoot.length) return;
-    const list = [...this.groundLoot];
-    for (const l of list) this.pickupGroundLoot(l, true);
-    this.groundLoot = [];
+    return this._getLootController().collectAllGroundLoot();
   }
 
   _clearHeroSelfBuffAura() {

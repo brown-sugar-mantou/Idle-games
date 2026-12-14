@@ -1,0 +1,143 @@
+/* ============================================================================
+   hudPatches.css (v398)
+   Extracted verbatim from index.html inline <style> blocks:
+     1. #v278-target-hud-fix
+     2. #v291-zindex-and-drag-css
+     3. #v294-multi-window-css
+   Selector order and !important declarations preserved 1:1 for identical cascade.
+   ============================================================================ */
+
+/* --- [1/3] v278-target-hud-fix --- */
+/* v278: 修復頂部目標／地標血條在長文案下被固定高度裁切與擠壓的問題 */
+#target-frame {
+  min-width: 340px !important;
+  max-width: min(560px, 68vw) !important;
+  width: auto !important;
+  padding: 8px 14px 10px !important;
+  box-sizing: border-box !important;
+}
+#target-frame .target-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  margin-bottom: 6px !important;
+}
+#target-frame .target-name {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#target-frame .target-lv {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+#target-frame .target-hp-track {
+  position: relative !important;
+  min-height: 24px !important;
+  height: auto !important;
+  padding: 3px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+}
+#target-frame .target-hp-fill {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  z-index: 0 !important;
+}
+#target-frame .target-hp-text {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96) !important;
+  padding: 0 4px !important;
+}
+/* v305: 雙模式自動攻擊（站樁青光）與靜音圖示淡化 */
+#btn-toggle-auto.is-stand {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.42), inset 0 0 8px rgba(56, 189, 248, 0.22) !important;
+}
+#btn-toggle-auto.is-stand #auto-mode-label {
+  background: rgba(14, 116, 144, 0.92) !important;
+  color: #e0f2fe !important;
+}
+#btn-town-bgm.is-muted .mmo-ui-img {
+  opacity: 0.36;
+  filter: grayscale(0.85);
+}
+
+/* --- [2/3] v291-zindex-and-drag-css --- */
+/* v291: 修復圖1任務清單與角色裝備抽屜/彈窗重疊問題，並強化可拖曳標題列視覺 */
+#hud-quest-panel {
+  z-index: 40 !important;
+  transition: opacity 0.18s ease !important;
+}
+body.v291-modal-open #hud-quest-panel {
+  opacity: 0.18 !important;
+  pointer-events: none !important;
+}
+#rpg-drawer {
+  z-index: 220;
+}
+.modal-overlay,
+.npc-modal-backdrop,
+#modal-town-facility,
+#modal-world-map,
+#modal-settings,
+#modal-shop,
+#modal-ach-tower,
+#modal-class,
+#modal-stage-clear,
+#modal-offline {
+  z-index: 600;
+}
+
+/* --- [3/3] v294-multi-window-css --- */
+/* v294: 真正的多開彈窗並存模式 — 外層透明不攔截點擊，讓多個視窗可同時並排拖曳操作 */
+.modal-overlay:not(#modal-offline):not(#modal-stage-clear):not(#modal-class),
+.npc-modal-backdrop,
+#modal-town-facility,
+#modal-settings,
+#modal-shop,
+#modal-ach-tower,
+#modal-world-map {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+/* v310: 修復右上 7 顆系統按鈕擠出第 3 排破版 ＋ 過場層級高於裝備浮框 */
+.v80-matrix-dock .matrix-row {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 5px;
+}
+#cinematic-intro-overlay {
+  z-index: 10050 !important;
+}
+.modal-overlay > *,
+.npc-modal-backdrop > *,
+#modal-town-facility > *,
+#modal-settings > *,
+#modal-shop > *,
+#modal-ach-tower > *,
+#modal-world-map > * {
+  pointer-events: auto !important;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.86) !important;
+}

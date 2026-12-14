@@ -1,4 +1,4 @@
-// V382 M1 地基：30 個系統資料檢查與抽取規則。用法：node tools/qa/isekai_systems.mjs <專案根>
+// V382 M1 地基（V398 S6 擴充）：開局系統資料檢查與抽取規則（基礎 30 ＋ S6 劇情新增 8＝38 個）。用法：node tools/qa/isekai_systems.mjs <專案根>
 import { pathToFileURL } from 'node:url';
 const root = process.argv[2];
 const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=398';
@@ -8,12 +8,16 @@ const dr = await import(u('src/logic/systemDraw.js'));
 let fail = 0;
 const ok = (c, n) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) fail++; };
 
-ok(SYSTEMS.length === 30, '共 30 個系統');
+const base = SYSTEMS.filter((s) => s.n <= 30);
+const storyAdded = SYSTEMS.filter((s) => s.n > 30);
+ok(SYSTEMS.length === 38 && base.length === 30 && storyAdded.length === 8, `共 38 個系統（基礎 ${base.length} ＋ S6 劇情新增 ${storyAdded.length}）`);
 ok(HOOKS.length === 11, '共 11 個掛鉤');
 const errs = reg.validateSystems(); ok(errs.length === 0, '資料欄位檢查' + (errs.length ? '：' + errs.join('；') : ''));
-const by = (f) => SYSTEMS.reduce((m, s) => { m[f(s)] = (m[f(s)] || 0) + 1; return m; }, {});
-const r = by((s) => s.rarity); ok(r[1] === 15 && r[2] === 10 && r[3] === 5, `稀有度 15／10／5（實際 ${r[1]}／${r[2]}／${r[3]}）`);
-const h = by((s) => s.hook); ok(HOOKS.every((k) => h[k] >= 1), '每個掛鉤至少有 1 個系統：' + JSON.stringify(h));
+const by = (list, f) => list.reduce((m, s) => { m[f(s)] = (m[f(s)] || 0) + 1; return m; }, {});
+const r = by(SYSTEMS, (s) => s.rarity);
+const rb = by(base, (s) => s.rarity);
+ok(r[1] === 15 && r[2] === 18 && r[3] === 5 && rb[1] === 15 && rb[2] === 10 && rb[3] === 5, `稀有度 15／18／5（基礎 15／10／5 ＋ S6 稀有 ${storyAdded.length}；實際 ${r[1]}／${r[2]}／${r[3]}）`);
+const h = by(SYSTEMS, (s) => s.hook); ok(HOOKS.every((k) => h[k] >= 1), '每個掛鉤至少有 1 個系統：' + JSON.stringify(h));
 ok(SYSTEMS.filter((s) => s.friendly).every((s) => s.rarity === 1), '新手友善系統都是常見稀有度');
 ok(SYSTEMS.filter((s) => s.batch === 0).length === 15, '首發批次（batch 0）共 15 個');
 
