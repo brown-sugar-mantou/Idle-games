@@ -1,6 +1,6 @@
 // 王都廣場「深淵環形大廣場」基礎資料（chapterIdx = 10）。版面（建築、門、可走區）在 assets/towns/layouts/plaza.json，
 // 這裡提供設施／NPC／巡邏的「內容」（名稱、功能、招呼語、站位），由 TownScene 的版面模式套用。
-import { PLAZA_FACILITY_NPCS, PLAZA_PATROL_NPCS, PLAZA_GATE_GUARDS, PLAZA_NPC_SCALE } from './plazaNpcs.js?v=398';
+import { PLAZA_FACILITY_NPCS, PLAZA_PATROL_NPCS, PLAZA_GATE_GUARDS, PLAZA_NPC_SCALE } from './plazaNpcs.js?v=399';
 
 export const PLAZA_IDX = 10;
 

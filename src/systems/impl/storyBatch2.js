@@ -1,6 +1,6 @@
 // V398 S6 第 2 批：幸運累積簽到機、點石成金煉成陣、元素異常共振、經驗蓄能壓級鎖。數值對應 src/data/systems/simModels.js。
-import { registerImpl } from '../CheatSystemRegistry.js?v=398';
-import { luckPct, goldForgeAtkPct, GOLD_FORGE, burstActive } from '../../logic/sysStory2.js?v=398';
+import { registerImpl } from '../CheatSystemRegistry.js?v=399';
+import { luckPct, goldForgeAtkPct, GOLD_FORGE, burstActive } from '../../logic/sysStory2.js?v=399';
 
 const lerp = (a, b, tier) => a + (b - a) * Math.max(0, Math.min(9, tier || 0)) / 9;
 

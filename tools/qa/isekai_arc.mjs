@@ -1,7 +1,7 @@
 // V392 S3：系統升階引擎。用法：node tools/qa/isekai_arc.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);

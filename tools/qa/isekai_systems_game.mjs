@@ -1,7 +1,7 @@
 // V383 M1b：3 個代表系統接進遊戲後的實測（純邏輯層）：旗標關閉＝完全無效；旗標開啟＝落在模型範圍內。
 // 用法：node tools/qa/isekai_systems_game.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

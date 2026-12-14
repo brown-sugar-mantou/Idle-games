@@ -1,7 +1,7 @@
 // V382 M1：掛鉤分派器的安全規則。用法：node tools/qa/isekai_hookbus.mjs <專案根>
 import { pathToFileURL } from 'node:url';
 const root = process.argv[2];
-const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=398';
+const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=399';
 globalThis.localStorage = { getItem: () => null };
 let query = ''; globalThis.location = { get search() { return query; } };
 const { createHookBus, MAX_ERRORS } = await import(u('src/systems/hookBus.js'));

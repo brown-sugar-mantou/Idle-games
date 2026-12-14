@@ -8,4 +8,4 @@ export const ART = {
   icons: ['main', 'class', 'echo', 'lore'],
   elems: ['fire', 'ice', 'lightning', 'poison', 'all'],   // 元素圖示 ui/icon_elem_<x>.webp
 };
-export const artUrl = (kind, id) => `./assets/story/${kind}/${id}.webp?v=398`;
+export const artUrl = (kind, id) => `./assets/story/${kind}/${id}.webp?v=399`;

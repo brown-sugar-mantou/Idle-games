@@ -1,15 +1,15 @@
-import { isNoviceStage } from '../../logic/isekai.js?v=398';
-import { CLASSES } from '../../data/classes.js?v=398';
-import { identityText, sanitizeEquipped } from '../../logic/cosmetics.js?v=398';
-import { COSMETIC_BY_ID } from '../../data/cosmetics.js?v=398';
-import { getZoneName, getStageLabel } from '../../data/monsters.js?v=398';
-import { formatNum, getExpToNext } from '../../logic/statCalc.js?v=398';
+import { isNoviceStage } from '../../logic/isekai.js?v=399';
+import { CLASSES } from '../../data/classes.js?v=399';
+import { identityText, sanitizeEquipped } from '../../logic/cosmetics.js?v=399';
+import { COSMETIC_BY_ID } from '../../data/cosmetics.js?v=399';
+import { getZoneName, getStageLabel } from '../../data/monsters.js?v=399';
+import { formatNum, getExpToNext } from '../../logic/statCalc.js?v=399';
 
 export function updateTopBar(ctx, state, stats) {
   const cls = CLASSES[state.classId] || CLASSES.warrior;
   const avatarEl = document.getElementById('hud-hero-avatar');
   // V394：無職旅人依性別顯示主角頭像；覺醒後回到職業頭像
-  const noviceAv = isNoviceStage(state) && (state.isekai?.gender === 'm' || state.isekai?.gender === 'f') ? `./assets/ui/avatar_novice_${state.isekai.gender}.webp?v=398` : null;
+  const noviceAv = isNoviceStage(state) && (state.isekai?.gender === 'm' || state.isekai?.gender === 'f') ? `./assets/ui/avatar_novice_${state.isekai.gender}.webp?v=399` : null;
   if (avatarEl && (noviceAv || cls.spritePath)) { const want = noviceAv || cls.spritePath; if (avatarEl.getAttribute('src') !== want) avatarEl.src = want; }
   const miniMpBar = document.querySelector('.mini-bar.mp');
   if (miniMpBar) {

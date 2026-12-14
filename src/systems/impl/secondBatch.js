@@ -1,6 +1,6 @@
 // V383 M1b 第二批：把其餘掛鉤各接一個代表系統（擊殺、受傷、死亡、任務、屬性、每幀、離線、施放）。
 // 數值對應 src/data/systems/simModels.js；階級 tier 0～9 隨章節成長，封頂值固定。
-import { registerImpl } from '../CheatSystemRegistry.js?v=398';
+import { registerImpl } from '../CheatSystemRegistry.js?v=399';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 

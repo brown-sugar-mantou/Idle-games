@@ -3,9 +3,9 @@
 //   ② 接下後開始計數（從接到那一刻起算，不回溯）；條件達成後 ready＝true
 //   ③ 玩家點擊領取：發獎勵、熟練度累積，進入下一個任務
 // 旗標 isekai 關閉、尚未覺醒、不是戰／遊／法時，所有函式都直接略過。
-import { isFeatureOn } from '../config/featureFlags.js?v=398';
-import ARCS from '../data/story/isekai/classArcs.js?v=398';
-import { CLASS_GOALS, MASTERY_FULL, MASTERY_MAX_PCT, SEAL_MASTERY } from '../data/story/isekai/classGoals.js?v=398';
+import { isFeatureOn } from '../config/featureFlags.js?v=399';
+import ARCS from '../data/story/isekai/classArcs.js?v=399';
+import { CLASS_GOALS, MASTERY_FULL, MASTERY_MAX_PCT, SEAL_MASTERY } from '../data/story/isekai/classGoals.js?v=399';
 
 export const CLASS_LINE_IDS = ['warrior', 'ranger', 'mage'];
 export const CLASS_QUEST_COUNT = 15;

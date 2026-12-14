@@ -1,8 +1,8 @@
 // V360：榜單同步。每秒由 main.js 呼叫 tick()：更新個人最佳 → 有新紀錄且登入中且願意參加 → 送上線（每榜至少隔 60 秒）。
 // 規則還沒開通（permission-denied）就安靜退避 10 分鐘再試，不影響遊戲。
-import { pendingPublish, updateRecords } from '../logic/leaderboard.js?v=398';
-import { publishLeaderboardValue, leaderboardState } from '../auth/firebase.js?v=398';
-import { LB_PUBLISH_GAP_MS } from '../data/leaderboard.js?v=398';
+import { pendingPublish, updateRecords } from '../logic/leaderboard.js?v=399';
+import { publishLeaderboardValue, leaderboardState } from '../auth/firebase.js?v=399';
+import { LB_PUBLISH_GAP_MS } from '../data/leaderboard.js?v=399';
 
 const OPT_KEY = 'idle_arpg_lb_optin';
 export const lbOptIn = () => { try { return localStorage.getItem(OPT_KEY) !== '0'; } catch { return true; } };      // 預設參加（登入後才會真的送出）

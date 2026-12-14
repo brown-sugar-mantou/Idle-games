@@ -12,11 +12,11 @@ export const AURAS = [
   { id: 'aura_t16',    name: '至尊階環',   color: 0xfacc15, unlock: { tier: 16 },    hint: '解鎖深淵階級 T16' },
   { id: 'aura_myth',   name: '神話收藏環', color: 0xfb7185, unlock: { ach: 'x_mythic_owned_3' }, hint: '收集 10 種神話暗金（成就）' },
   { id: 'aura_weekly', name: '週王討伐環', color: 0x38bdf8, unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領' },
-  { id: 'aura_voidseat', img: './assets/story/cosmetics/aura_voidseat.webp?v=398', name: '虛位之環', color: 0xe9d5ff, unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」' },
-  { id: 'aura_cls_paladin', img: './assets/story/cosmetics/aura_cls_paladin.webp?v=398', name: '改寫的誓約', color: 0xfde047, unlock: { flag: 'cls_paladin' }, hint: '完成聖殿騎士個人篇' },
-  { id: 'aura_cls_mage', img: './assets/story/cosmetics/aura_cls_mage.webp?v=398', name: '刻度之環', color: 0x60a5fa, unlock: { flag: 'cls_mage' }, hint: '完成秘法師個人篇' },
-  { id: 'aura_cls_ranger', img: './assets/story/cosmetics/aura_cls_ranger.webp?v=398', name: '無聲的腳印', color: 0x4ade80, unlock: { flag: 'cls_ranger' }, hint: '完成暗影遊俠個人篇' },
-  { id: 'aura_echo8', img: './assets/story/cosmetics/aura_echo8.webp?v=398', name: '第八刻度', color: 0xfbbf24, unlock: { flag: 'echo_t8' }, hint: '完成回聲篇 T8' },
+  { id: 'aura_voidseat', img: './assets/story/cosmetics/aura_voidseat.webp?v=399', name: '虛位之環', color: 0xe9d5ff, unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」' },
+  { id: 'aura_cls_paladin', img: './assets/story/cosmetics/aura_cls_paladin.webp?v=399', name: '改寫的誓約', color: 0xfde047, unlock: { flag: 'cls_paladin' }, hint: '完成聖殿騎士個人篇' },
+  { id: 'aura_cls_mage', img: './assets/story/cosmetics/aura_cls_mage.webp?v=399', name: '刻度之環', color: 0x60a5fa, unlock: { flag: 'cls_mage' }, hint: '完成秘法師個人篇' },
+  { id: 'aura_cls_ranger', img: './assets/story/cosmetics/aura_cls_ranger.webp?v=399', name: '無聲的腳印', color: 0x4ade80, unlock: { flag: 'cls_ranger' }, hint: '完成暗影遊俠個人篇' },
+  { id: 'aura_echo8', img: './assets/story/cosmetics/aura_echo8.webp?v=399', name: '第八刻度', color: 0xfbbf24, unlock: { flag: 'echo_t8' }, hint: '完成回聲篇 T8' },
   { id: 'aura_chal',   name: '試煉者之環', color: 0x4ade80, unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰' },
 ];
 
@@ -31,11 +31,11 @@ export const FRAMES = [
   { id: 'frame_weekly', name: '週王討伐外框', css: '#22d3ee', unlock: { flag: 'weekly_any' }, hint: '擊敗任一週首領', glow: true },
   { id: 'frame_login30',  name: '三十日簽到外框', css: '#fbbf24', unlock: { ach: 'x_login_streak_1' }, hint: '連續簽到 30 天', glow: true },
   { id: 'frame_login100', name: '百日不輟外框', css: '#f97316', unlock: { ach: 'x_login_streak_2' }, hint: '連續簽到 100 天', glow: true },
-  { id: 'frame_voidseat', img: './assets/story/cosmetics/frame_voidseat.webp?v=398', name: '虛位之證外框', css: '#e9d5ff', unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」', glow: true },
-  { id: 'frame_cls_warrior', img: './assets/story/cosmetics/frame_cls_warrior.webp?v=398', name: '無名老兵外框', css: '#f87171', unlock: { flag: 'cls_warrior' }, hint: '完成狂戰士個人篇', glow: true },
-  { id: 'frame_cls_necro', img: './assets/story/cosmetics/frame_cls_necro.webp?v=398', name: '不眠者外框', css: '#c084fc', unlock: { flag: 'cls_necro' }, hint: '完成死靈法師個人篇', glow: true },
-  { id: 'frame_cls_assassin', img: './assets/story/cosmetics/frame_cls_assassin.webp?v=398', name: '收刃外框', css: '#fb7185', unlock: { flag: 'cls_assassin' }, hint: '完成影刃刺客個人篇', glow: true },
-  { id: 'frame_echo16', img: './assets/story/cosmetics/frame_echo16.webp?v=398', name: '十六刻度外框', css: '#fef3c7', unlock: { flag: 'echo_t16' }, hint: '完成回聲篇 T16', glow: true },
+  { id: 'frame_voidseat', img: './assets/story/cosmetics/frame_voidseat.webp?v=399', name: '虛位之證外框', css: '#e9d5ff', unlock: { flag: 'story_void' }, hint: '完成主線終章「虛位」', glow: true },
+  { id: 'frame_cls_warrior', img: './assets/story/cosmetics/frame_cls_warrior.webp?v=399', name: '無名老兵外框', css: '#f87171', unlock: { flag: 'cls_warrior' }, hint: '完成狂戰士個人篇', glow: true },
+  { id: 'frame_cls_necro', img: './assets/story/cosmetics/frame_cls_necro.webp?v=399', name: '不眠者外框', css: '#c084fc', unlock: { flag: 'cls_necro' }, hint: '完成死靈法師個人篇', glow: true },
+  { id: 'frame_cls_assassin', img: './assets/story/cosmetics/frame_cls_assassin.webp?v=399', name: '收刃外框', css: '#fb7185', unlock: { flag: 'cls_assassin' }, hint: '完成影刃刺客個人篇', glow: true },
+  { id: 'frame_echo16', img: './assets/story/cosmetics/frame_echo16.webp?v=399', name: '十六刻度外框', css: '#fef3c7', unlock: { flag: 'echo_t16' }, hint: '完成回聲篇 T16', glow: true },
   { id: 'frame_chal',   name: '試煉者外框',   css: '#4ade80', unlock: { flag: 'challenge_any' }, hint: '通關任一限時挑戰', glow: true },
 ];
 

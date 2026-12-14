@@ -1,10 +1,10 @@
 // V391 S2b：穿越重構開局畫面（全是 DOM）：選性別 → 序章 → 抽系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒。
 // 狀態與規則全在 logic/isekaiFlow.js；這裡只負責「把場景畫出來、把玩家的選擇交回去」。旗標關閉時 nextScene 永遠回 null，不會出現任何畫面。
-import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=398';
-import { SYSTEMS } from '../data/systems/index.js?v=398';
-import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=398';
-import { bountyView, claimBounty } from '../logic/systemBounty.js?v=398';
-import { classView, classBriefing, startClassQuest, claimClassQuest } from '../logic/classArc.js?v=398';
+import { nextScene, setGender, applyChoice, currentDraw, freeRerollsLeft, rerollDraw, pickSystem, awakenAffinity, awakeningSceneId, awaken, convertGearForClass, fillText, AWAKEN_CLASSES, AWAKEN_LEVEL } from '../logic/isekaiFlow.js?v=399';
+import { SYSTEMS } from '../data/systems/index.js?v=399';
+import { arcView, claimAct, hasArc } from '../logic/sysArc.js?v=399';
+import { bountyView, claimBounty } from '../logic/systemBounty.js?v=399';
+import { classView, classBriefing, startClassQuest, claimClassQuest } from '../logic/classArc.js?v=399';
 
 // V394：各場景主角的表情
 // V395：劇情人物立繪（對白的 speaker 含這些字就顯示；檔案在 assets/story/portraits/）與各場景的背景插圖（assets/story/isekai_scenes/）
@@ -114,8 +114,8 @@ export class IsekaiSceneUI {
   async loadData() {
     if (this._data) return this._data;
     const [opening, systems] = await Promise.all([
-      import('../data/story/isekai/opening.js?v=398'),
-      import('../data/story/isekai/systems.js?v=398'),
+      import('../data/story/isekai/opening.js?v=399'),
+      import('../data/story/isekai/systems.js?v=399'),
     ]);
     const byEngine = {};
     for (const s of systems.default) if (s.engineId) byEngine[s.engineId] = s;
@@ -289,7 +289,7 @@ export class IsekaiSceneUI {
     this.busy = true;
     try {
       const data = await this.loadData();
-      const acts = (await import('../data/story/isekai/systemActs.js?v=398')).default;
+      const acts = (await import('../data/story/isekai/systemActs.js?v=399')).default;
       const sysId = data.byEngine[st.isekai.system.id]?.systemId;
       const unit = acts.find((a) => a.systemId === sysId && a.act === v.act);
       const name = this.sysName(st);
@@ -322,7 +322,7 @@ export class IsekaiSceneUI {
   panel(html) {
     if (!this.root) { this.root = document.createElement('div'); this.root.id = 'isekai-scene'; this.root.setAttribute('role', 'dialog'); this.root.setAttribute('aria-modal', 'true'); document.body.appendChild(this.root); }
     this.root.innerHTML = `<div class="is-panel">${html}</div>`;
-    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=398')` : '';
+    this.root.style.backgroundImage = this._scene ? `linear-gradient(rgba(6,4,14,.62),rgba(6,4,14,.8)),url('./assets/story/isekai_scenes/${this._scene}.webp?v=399')` : '';
     this.root.style.backgroundSize = 'cover'; this.root.style.backgroundPosition = 'center';
     return this.root.querySelector('.is-panel');
   }
@@ -376,10 +376,10 @@ export class IsekaiSceneUI {
         who.textContent = fillText(l.speaker, st, extra);
         // V394：主角的話（主角內心）顯示男／女主角立繪；表情由場景決定（extra.pose）
         if ((gender === 'm' || gender === 'f') && /^主角內心|^\{playerName\}$/.test(l.speaker)) {
-          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=398')`; pic.style.display = 'block';
+          pic.style.backgroundImage = `url('./assets/story/portraits/novice_${gender}_${extra?.pose || 'neutral'}.webp?v=399')`; pic.style.display = 'block';
         } else {
           const np = NPC_PORTRAITS.find(([re]) => re.test(l.speaker || ''));
-          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=398')`; pic.style.display = 'block'; } else pic.style.display = 'none';
+          if (np) { pic.style.backgroundImage = `url('./assets/story/portraits/${np[1]}.webp?v=399')`; pic.style.display = 'block'; } else pic.style.display = 'none';
         }
         txt.className = `is-text${l.style === 'system' ? ' sys' : ''}`;
         dots.textContent = lines.map((_, k) => (k === i ? '●' : '○')).join('');

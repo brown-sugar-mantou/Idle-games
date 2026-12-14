@@ -1,6 +1,6 @@
 {
   "name": "idle-games-abyss",
-  "version": "0.398.0",
+  "version": "0.399.0",
   "private": true,
   "description": "無限深淵：暗黑風掛機 ARPG（Phaser 3.70 + 原生 ES Modules）",
   "scripts": {
@@ -11,6 +11,6 @@
     "test:track": "node tools/qa/run_logic_all.mjs",
     "test:story": "node tools/story/validate.mjs .",
     "release:bump": "node tools/release/bump_version.mjs",
-    "sim:all": "node tools/sim/run_all.mjs --root . --ver 398"
+    "sim:all": "node tools/sim/run_all.mjs --root . --ver 399"
   }
 }

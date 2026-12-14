@@ -3,7 +3,7 @@
 //   2. 從英雄沿 A* 路線到目標的流動光點（跟著路線繞牆，不是直線）
 //   3. 目標在畫面外時，畫面邊緣有一個指向它的箭頭（DOM，不受鏡頭縮放影響）
 // 真正「自動走過去」由 TownScene.guideWalkTo() 呼叫既有的 _setMoveTarget（到了會自動開啟設施）。
-import { findPath } from '../logic/townNav.js?v=398';
+import { findPath } from '../logic/townNav.js?v=399';
 
 const GOLD = 0xfacc15;
 

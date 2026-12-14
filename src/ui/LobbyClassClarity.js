@@ -5,7 +5,7 @@
  * 3. 在左上角 #welcome-save-summary 明確標示「上次出戰：職業名 Lv.X」
  */
 
-import { localSaveKey } from '../logic/saveSlot.js?v=398';
+import { localSaveKey } from '../logic/saveSlot.js?v=399';
 
 const CLASS_NAMES = {
   warrior: '狂戰士',

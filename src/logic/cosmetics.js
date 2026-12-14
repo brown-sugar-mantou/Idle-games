@@ -1,5 +1,5 @@
 // V342 階段 7.4／7.5：外觀解鎖判定、配戴、輪迴身份顯示字串
-import { AURAS, FRAMES, COSMETIC_BY_ID } from '../data/cosmetics.js?v=398';
+import { AURAS, FRAMES, COSMETIC_BY_ID } from '../data/cosmetics.js?v=399';
 
 export function cosmeticUnlocked(state, c) {
   if (!state || !c || !c.unlock) return false;

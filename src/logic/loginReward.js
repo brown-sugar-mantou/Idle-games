@@ -8,9 +8,9 @@
 //   total     累計領取次數（七天循環照這個前進：第 total%7+1 天）
 //   graceAt   上次使用寬限時的 total（寬限每累積 LOGIN_GRACE_EVERY 次可再用一次）
 //   done      只能領一次的里程碑 { '30': true, ... }
-import { localDayKey } from './growth.js?v=398';
-import { giveReward } from './quests.js?v=398';
-import { LOGIN_CYCLE, LOGIN_MILESTONES, LOGIN_GRACE_EVERY } from '../data/loginRewards.js?v=398';
+import { localDayKey } from './growth.js?v=399';
+import { giveReward } from './quests.js?v=399';
+import { LOGIN_CYCLE, LOGIN_MILESTONES, LOGIN_GRACE_EVERY } from '../data/loginRewards.js?v=399';
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const toInt = (v, max = 100000) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));

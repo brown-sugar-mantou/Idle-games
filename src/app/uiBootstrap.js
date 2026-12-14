@@ -7,13 +7,13 @@
  * 不再需要從外部覆寫 prototype。
  */
 
-import { initLobbyClassClarity } from '../ui/LobbyClassClarity.js?v=398';
-import { initWelcomeAuthUI } from '../ui/WelcomeAuthUI.js?v=398';
-import { initBagSalvageFix } from '../ui/BagFixEnhancer.js?v=398';
-import { initBattleStuckGuard } from '../ui/BattleStuckGuard.js?v=398';
-import { initHudOverhaulV217 } from '../ui/HudOverhaulV217.js?v=398';
-import { hookWorldMap25D } from '../ui/WorldMap25D.js?v=398';
-import { initSpriteWhiteCleaner } from '../ui/SpriteWhiteCleaner.js?v=398';
+import { initLobbyClassClarity } from '../ui/LobbyClassClarity.js?v=399';
+import { initWelcomeAuthUI } from '../ui/WelcomeAuthUI.js?v=399';
+import { initBagSalvageFix } from '../ui/BagFixEnhancer.js?v=399';
+import { initBattleStuckGuard } from '../ui/BattleStuckGuard.js?v=399';
+import { initHudOverhaulV217 } from '../ui/HudOverhaulV217.js?v=399';
+import { hookWorldMap25D } from '../ui/WorldMap25D.js?v=399';
+import { initSpriteWhiteCleaner } from '../ui/SpriteWhiteCleaner.js?v=399';
 
 let _bootstrapped = false;
 

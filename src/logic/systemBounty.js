@@ -2,9 +2,9 @@
 // 每個已實作的系統有 2 個委託模板（Gemini 文案 bountyTemplates），輪流展開成 24 階；全部完成且 Lv.100 後進入無盡懸賞。
 // 一次只有「目前這一階」在計數（從接到那一刻起算，不回溯），達成後 ready＝true，玩家按提示領取（靜默紅點，不彈窗）。
 // 旗標 isekai 關閉、或系統沒有對應的目標表時，所有函式都直接略過。
-import { isFeatureOn } from '../config/featureFlags.js?v=398';
-import SYSTEMS from '../data/story/isekai/systems.js?v=398';
-import { BOUNTY_GOALS, BOUNTY_TIERS, BOUNTY_INF_LEVEL, bountyGateLv } from '../data/story/isekai/bountyGoals.js?v=398';
+import { isFeatureOn } from '../config/featureFlags.js?v=399';
+import SYSTEMS from '../data/story/isekai/systems.js?v=399';
+import { BOUNTY_GOALS, BOUNTY_TIERS, BOUNTY_INF_LEVEL, bountyGateLv } from '../data/story/isekai/bountyGoals.js?v=399';
 
 const on = (s) => isFeatureOn('isekai') && !!s?.isekai;
 const chapterReached = (s) => Math.max(1, Math.ceil(Math.max(1, s.maxStageReached || s.stage || 1) / 10));

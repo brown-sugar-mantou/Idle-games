@@ -1,7 +1,7 @@
 // V388 M1b 第六批：材料翻倍器／幸運骰／氣運偷竊之手 的掛鉤實測（純邏輯層）＋掉落模擬確認神話機率不變。
 // 用法：node tools/qa/isekai_systems_game6.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

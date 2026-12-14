@@ -1,5 +1,5 @@
 // V360：榜單的純邏輯。個人最佳記錄在 playStats.records（只增不減），線上榜單只送這份最佳值。
-import { BOARDS, BOARD_BY_ID } from '../data/leaderboard.js?v=398';
+import { BOARDS, BOARD_BY_ID } from '../data/leaderboard.js?v=399';
 
 const toInt = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
 

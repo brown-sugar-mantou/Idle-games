@@ -1,4 +1,4 @@
-import { BALANCE } from '../data/balance.js?v=398';
+import { BALANCE } from '../data/balance.js?v=399';
 
 // V334 技能等級 10 → 20：Lv.10 以內與舊版完全相同；之後每級只算 slope 級的基礎傷害，並在 Lv.12／14／16／18／20 給里程碑加成
 export const SKILL_MAX_LEVEL = BALANCE.skill.maxLevel;

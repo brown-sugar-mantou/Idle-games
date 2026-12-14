@@ -1,8 +1,8 @@
 // MonsterSkillEngine.js — v278 全107隻怪物 2.5D 遠近戰主動技能＋實戰判定幾何＋動態召喚實體＋菁英詞綴＋首領二階段引擎
 // 設計規範：零震動（Zero Screen Shake）、零音效（Zero Audio）、全局普通怪同時蓄力上限 3 隻（保持戰場可讀性）
 
-import { chapterMech, shieldAmount, NOVA_RADIUS, P3_HP, noteDodge } from '../logic/bossPhases.js?v=398';
-import { rollTierAffixes, berserkDue, regenTick, GUARD_PCT, BERSERK_ATK, BERSERK_CD, ELEMS, ELEM_META, HAZARD_ELEM, PROJ_ELEM } from '../logic/resist.js?v=398';
+import { chapterMech, shieldAmount, NOVA_RADIUS, P3_HP, noteDodge } from '../logic/bossPhases.js?v=399';
+import { rollTierAffixes, berserkDue, regenTick, GUARD_PCT, BERSERK_ATK, BERSERK_CD, ELEMS, ELEM_META, HAZARD_ELEM, PROJ_ELEM } from '../logic/resist.js?v=399';
 
 const MAP_W = 4096;
 const MAP_H = 2304;

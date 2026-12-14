@@ -1,7 +1,7 @@
 // V389 M1b 第七批：自律砲台廠／限額亡靈爐 的掛鉤實測（純邏輯層；實體與效能見 isekai_summon_perf.js）。
 // 用法：node tools/qa/isekai_systems_game7.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

@@ -1,6 +1,6 @@
 // V386 M1b 第四批：擊殺連鎖、連鎖閃電核、毒霧領域、時間減速場（戰鬥型，不需要召喚實體）。
 // 掛鉤只回傳「設定值」，狀態（層數、計時）放在 BattleScene，方便存檔重進後重置、也方便測試。
-import { registerImpl } from '../CheatSystemRegistry.js?v=398';
+import { registerImpl } from '../CheatSystemRegistry.js?v=399';
 
 // 擊殺連鎖（onKill）：3 秒內連續擊殺，每層攻速 +4%，最多 5 層（+20%）；斷鏈歸零
 export const KILL_CHAIN = { perStackPct: 4, maxStacks: 5, windowMs: 3000 };

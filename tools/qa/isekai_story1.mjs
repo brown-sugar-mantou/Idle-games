@@ -1,7 +1,7 @@
 // V397 S6 第 1 批：屬性置換儀／首殺遺物探測儀／英靈分身投影／冷卻節拍器／淬鍊血刃 的邏輯實測。
 // 用法：node tools/qa/isekai_story1.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

@@ -1,7 +1,7 @@
 // V385 M1b 第三批：靈魂收割／狩獵標記／瀕死鎖血核／賭徒籌碼 的實測（純邏輯層）。
 // 用法：node tools/qa/isekai_systems_game3.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '398'] = process.argv.slice(2);
+const [root, ver = '399'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

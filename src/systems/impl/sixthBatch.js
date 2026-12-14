@@ -1,6 +1,6 @@
 // V388 M1b 第六批：掉落類三個系統（材料翻倍器、幸運骰、氣運偷竊之手）。
 // 範圍定義（使用者交給我決定）：「材料」＝符文掉落；每小時有上限；完全不動神話機率與裝備掉落率。
-import { registerImpl } from '../CheatSystemRegistry.js?v=398';
+import { registerImpl } from '../CheatSystemRegistry.js?v=399';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 

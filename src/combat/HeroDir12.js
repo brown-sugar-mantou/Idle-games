@@ -1,5 +1,5 @@
 // V377：人物 12 向走路（每 30° 一個方向）；V378：加入 12 向待機；V379：加入 12 向普攻 1（atk1）。
-import { isNoviceStage } from '../logic/isekai.js?v=398';
+import { isNoviceStage } from '../logic/isekai.js?v=399';
 
 // 角度定義：0° ＝ 往畫面下方走（正面朝鏡頭）、90° ＝ 往右走（側面）、180° ＝ 往上走（背面）；
 // 往左的方向用同一組圖左右翻轉（flipX）。目前只有法師有新圖，其他職業自動沿用舊的 4 向走路，不會 404。
@@ -39,8 +39,8 @@ export function dir12Ready(cid) { return !!HERO_DIR12_READY[cid]; }
 export function dir12AtlasInfo(cid) {
   return {
     key: `atlas_${cid}_dir12`,
-    png: `./assets/heroes/atlas_${cid}_dir12.png?v=398`,
-    json: `./assets/heroes/atlas_${cid}_dir12.json?v=398`,
+    png: `./assets/heroes/atlas_${cid}_dir12.png?v=399`,
+    json: `./assets/heroes/atlas_${cid}_dir12.json?v=399`,
   };
 }
 

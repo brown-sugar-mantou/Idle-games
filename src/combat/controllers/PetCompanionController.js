@@ -1,8 +1,8 @@
 // 寵物夥伴戰鬥控制器（PetCompanionController）
 // 負責戰鬥中寵物跟隨、拾取磁吸移動、元素光效演出、自動普攻與技能衍生連攜；
 // 所有對外檢視與實體狀態欄位（petBuddy / petAura / petShadow / petLabel / _lastBattlePetId / _petTrailAt / _petAutoAtkAt / _lastPetProcAt）仍直接保存於 scene 以確保 100% 相容。
-import { petEnhanceMult } from '../../logic/enhanceSystem.js?v=398';
-import { getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../../data/pets.js?v=398';
+import { petEnhanceMult } from '../../logic/enhanceSystem.js?v=399';
+import { getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../../data/pets.js?v=399';
 
 export class PetCompanionController {
   constructor(scene) {

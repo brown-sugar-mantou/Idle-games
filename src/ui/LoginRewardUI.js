@@ -1,6 +1,6 @@
 // V360：每日簽到介面。兩處共用同一份畫面：①成就視窗「每日／每週」分頁最上方 ②每天第一次進遊戲的彈窗
-import { loginStatus } from '../logic/loginReward.js?v=398';
-import { LOGIN_CYCLE, LOGIN_MILESTONES } from '../data/loginRewards.js?v=398';
+import { loginStatus } from '../logic/loginReward.js?v=399';
+import { LOGIN_CYCLE, LOGIN_MILESTONES } from '../data/loginRewards.js?v=399';
 
 export function rewardLine(r) {
   const p = [];
