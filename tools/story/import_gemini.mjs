@@ -1,6 +1,6 @@
 // 穿越重構：Gemini 任務文案匯入器。把 docs/story-source/gemini-w1-w5/*.md 轉成結構化資料，並產出檢查報告。
 // 用法：node tools/story/import_gemini.mjs [--root <專案根>] [--check]
-//   預設：寫出 src/data/story/isekai/*.json 與 docs/isekai-story-lint.md
+//   預設：寫出 src/data/story/isekai/*.js 與 docs/isekai-story-lint.md
 //   --check：只檢查、不寫檔，有「錯誤」時結束碼 1（給測試用）
 // 解析原則：只做格式轉換與檢查，不改文案內容；任何無法解析的地方都列在報告裡，不猜。
 import fs from 'node:fs';
@@ -288,13 +288,12 @@ console.log(JSON.stringify(stats));
 for (const e of errors) console.log('錯誤：' + e);
 if (!CHECK) {
   fs.mkdirSync(OUT, { recursive: true });
-  // 同時輸出 .json（測試／工具用）與 .js 模組（瀏覽器用，旗標開啟時才動態載入）
+  // 僅輸出 .js 模組作為單一事實來源（瀏覽器與 Node ESM 共用）
   const w = (n, o) => {
     const txt = JSON.stringify(o, null, 1);
-    fs.writeFileSync(path.join(OUT, n), txt + '\n');
-    fs.writeFileSync(path.join(OUT, n.replace(/\.json$/, '.js')), `// 由 tools/story/import_gemini.mjs 自動產生，請勿手改\nexport default ${txt};\n`);
+    fs.writeFileSync(path.join(OUT, n), `// 由 tools/story/import_gemini.mjs 自動產生，請勿手改\nexport default ${txt};\n`);
   };
-  w('opening.json', data.opening); w('systems.json', data.systems); w('systemActs.json', data.systemActs); w('classArcs.json', data.classArcs); w('crossNodes.json', data.crossNodes); w('phase2.json', data.phase2);
+  w('opening.js', data.opening); w('systems.js', data.systems); w('systemActs.js', data.systemActs); w('classArcs.js', data.classArcs); w('crossNodes.js', data.crossNodes); w('phase2.js', data.phase2);
   fs.writeFileSync(path.join(root, 'docs/isekai-story-lint.md'), report);
 }
 process.exit(errors.length ? 1 : 0);

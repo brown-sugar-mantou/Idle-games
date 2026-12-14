@@ -52,6 +52,8 @@
   font-size: 12.5px !important;
   padding: 2px 8px !important;
   font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  letter-spacing: 0.2px;
 }
 
 #hud-top-left .cloud-badge {
@@ -82,6 +84,7 @@
 #hud-top-left .mini-bar span {
   font-size: 11px !important;
   font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.8);
 }
 
 #hud-top-left .hero-res-row {
@@ -92,6 +95,8 @@
 #hud-top-left .res-pill-sm {
   font-size: 12.5px !important;
   padding: 2px 9px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 #quest-tracker {
@@ -129,6 +134,7 @@
   font-size: 13.5px;
   font-weight: 900;
   color: #fde68a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 .hqp-stage-tag {
@@ -214,6 +220,7 @@
   font-size: 11px;
   font-weight: 700;
   color: #fde047;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -252,7 +259,15 @@
   color: #fff;
   font-size: 11px;
   font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
   cursor: pointer;
+  transition: filter 0.15s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.hqp-claim-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
 }
 
 .hqp-done-lbl {
@@ -354,49 +369,8 @@
   backdrop-filter: blur(10px);
 }
 
-#hud-bottom-right-dock .matrix-rows {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 4px !important;
-}
-
-#hud-bottom-right-dock .matrix-row {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 4px !important;
-}
-
-#hud-bottom-right-dock .matrix-row + .matrix-row {
-  padding-left: 7px;
-  margin-left: 3px;
-  border-left: 1px solid rgba(200, 155, 60, 0.35);
-}
-
-@media (max-width: 1520px) {
-  #hud-bottom-right-dock .matrix-rows {
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    gap: 5px !important;
-  }
-  #hud-bottom-right-dock .matrix-row + .matrix-row {
-    padding-left: 0;
-    margin-left: 0;
-    border-left: none;
-    padding-top: 5px;
-    border-top: 1px solid rgba(200, 155, 60, 0.25);
-  }
-}
-
 #hud-bottom-right-dock .mmo-micro-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
   padding: 0 !important;
-  border-radius: 10px !important;
   background: linear-gradient(165deg, rgba(30, 24, 40, 0.96), rgba(16, 13, 22, 0.98)) !important;
   border: 1px solid rgba(200, 155, 60, 0.38) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.45) !important;
@@ -413,11 +387,15 @@
   box-shadow: 0 5px 14px rgba(245, 158, 11, 0.35) !important;
 }
 
+#hud-bottom-right-dock .mmo-micro-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
 #hud-bottom-right-dock .mmo-micro-btn .mmo-ui-img {
-  width: 28px !important;
-  height: 28px !important;
   border-radius: 6px;
   object-fit: cover;
+  image-rendering: auto;
 }
 
 #hud-bottom-right-dock .mmo-micro-btn .dock-svg-icon {
@@ -427,9 +405,6 @@
 }
 
 #hud-bottom-right-dock .mmo-micro-btn .mmo-hk {
-  font-size: 10px !important;
-  right: 2px !important;
-  bottom: 1px !important;
   line-height: 1 !important;
   font-weight: 900 !important;
   color: #fde047 !important;
@@ -437,10 +412,6 @@
 }
 
 #hud-bottom-right-dock .mmo-collapse-btn {
-  width: 26px !important;
-  min-width: 26px !important;
-  height: 40px !important;
-  min-height: 40px !important;
   margin-left: 2px;
   border-radius: 8px !important;
   background: rgba(200, 155, 60, 0.16) !important;
@@ -450,10 +421,17 @@
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
 }
 
 #hud-bottom-right-dock .mmo-collapse-btn:hover {
   background: rgba(245, 158, 11, 0.32) !important;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+}
+
+#hud-bottom-right-dock .mmo-collapse-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
 }
 
 /* 縮小後：一顆發光圓角「選單」方塊 */
@@ -529,7 +507,9 @@
 .chat-target-input.hidden { display: none !important; }
 .chat-text-input { flex: 1; min-width: 0; background: rgba(20, 17, 28, 0.95); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 7px; padding: 5px 9px; font-size: 12px; outline: none; }
 .chat-text-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2); }
-.chat-send-btn { padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(253, 224, 71, 0.65); background: linear-gradient(135deg, #b45309, #d97706); color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+.chat-send-btn { padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(253, 224, 71, 0.65); background: linear-gradient(135deg, #b45309, #d97706); color: #fff; font-size: 11.5px; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); cursor: pointer; flex-shrink: 0; transition: filter 0.15s ease, box-shadow 0.16s ease; }
+.chat-send-btn:hover { filter: brightness(1.12); box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+.chat-send-btn:focus-visible { outline: 2px solid #fde047; outline-offset: 1px; }
 .log-entry.chat-general { color: #f1f5f9; }
 .log-entry.chat-world { color: #fcd34d; }
 .log-entry.chat-party { color: #60a5fa; }
@@ -899,11 +879,17 @@
   border: 1px solid rgba(212, 169, 86, 0.35) !important;
   background: rgba(12, 10, 16, 0.72) !important;
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.85) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .v222-gothic-hud .gothic-hotbar .mmo-slot:hover {
   border-color: #fde047 !important;
   box-shadow: 0 0 14px rgba(250, 204, 21, 0.45) !important;
+}
+
+.v222-gothic-hud .gothic-hotbar .mmo-slot:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 1px;
 }
 
 /* 下方暗金凹槽經驗條 */
@@ -923,6 +909,7 @@
 .v222-gothic-hud .gothic-exp-bar .diablo-exp-text {
   font-size: 10.5px !important;
   font-weight: 800 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 /* 上方 BUFF 圖示列（自然浮於鍛鐵翼樑上方） */
@@ -956,6 +943,18 @@
   border-radius: 6px !important;
   background: linear-gradient(180deg, rgba(28, 22, 34, 0.94), rgba(14, 11, 18, 0.96)) !important;
   border: 1px solid rgba(200, 155, 60, 0.48) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  transition: filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.v222-gothic-hud .gothic-status-strip .strip-btn:hover {
+  filter: brightness(1.16);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+}
+
+.v222-gothic-hud .gothic-status-strip .strip-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 1px;
 }
 
 

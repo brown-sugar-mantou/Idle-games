@@ -27,9 +27,16 @@ export class LivingNpcEngine {
     const ring = s.add.ellipse(homeX, homeY + 4, 58, 22, 0xfde047, 0.0)
       .setStrokeStyle(1.8, 0xfde047, 0.0)
       .setDepth(4);
+    const baseDepth = sprite.depth || homeY;
+    if (cfg.shadow?.active) {
+      cfg.shadow.setPosition(homeX, homeY + 2).setDepth(Math.max(2, baseDepth - 0.15));
+    }
     const agent = {
       sprite,
       shadow: cfg.shadow || null,
+      shadowBaseSx: cfg.shadow?.scaleX || 0.76,
+      shadowBaseSy: cfg.shadow?.scaleY || 0.28,
+      shadowBaseAlpha: cfg.shadow?.alpha ?? 0.44,
       plate: cfg.plate || null,
       icon: cfg.icon || null,
       interactObj: cfg.interactObj || null,
@@ -139,6 +146,8 @@ export class LivingNpcEngine {
       if (distHero <= 175) {
         a.state = 'greet';
         this._setAnim(a, 'idle', hero.x - sp.x, hero.y - sp.y);
+        breath = 1 + Math.sin(time * 0.004) * 0.010;
+        if (!a.frame) sp.setScale(a.baseScale, a.baseScale * breath);
         a.ring.setPosition(sp.x, sp.y + 4).setAlpha(0.30 + Math.sin(time * 0.008) * 0.14);
         a.ring.setStrokeStyle(1.8, 0xfde047, 0.80);
         if (time - a.lastGreetAt > 9500) {
@@ -190,7 +199,6 @@ export class LivingNpcEngine {
             } else {
               sp.x = res.x;
               sp.y = res.y;
-              sp.setDepth(sp.y);
               this._setAnim(a, 'walk', res.x - prevX, res.y - prevY);
             }
           } else {
@@ -200,8 +208,8 @@ export class LivingNpcEngine {
         } else if (a.state === 'work') {
           this._setAnim(a, 'idle');
           const pulse = Math.sin(time * 0.007) * 0.025;
-          if (a.frame) breath = 1 + pulse;
-          else sp.setScale(a.baseScale, a.baseScale * (1 + pulse));
+          breath = 1 + pulse;
+          if (!a.frame) sp.setScale(a.baseScale, a.baseScale * breath);
           if (time - a.lastWorkFxAt > 1200 + Math.random() * 600) {
             a.lastWorkFxAt = time;
             this._spawnWorkMote(a);
@@ -209,18 +217,31 @@ export class LivingNpcEngine {
         } else {
           this._setAnim(a, 'idle');
           const idleBreath = 1 + Math.sin(time * 0.003) * 0.012;
-          if (a.frame) breath = idleBreath;
-          else sp.setScale(a.baseScale, a.baseScale * idleBreath);
+          breath = idleBreath;
+          if (!a.frame) sp.setScale(a.baseScale, a.baseScale * breath);
         }
       }
 
+      const npcDepth = s.layoutDepth ? s.layoutDepth.depthFor(sp.x, sp.y) : sp.y;
+      sp.setDepth(npcDepth);
+      if (a.ring?.active) a.ring.setDepth(Math.max(2.5, npcDepth - 0.25));
+
       // v319: 走路步態（起伏／微擺／前傾／影子縮放），停下時自動緩動回正
+      let gaitLift = 0;
       if (a.frame) {
-        npcGaitStep(sp, a.frame, dt, Math.hypot(sp.x - prevX, sp.y - prevY), sp.x - prevX, { breath, shadow: a.shadow });
+        gaitLift = npcGaitStep(sp, a.frame, dt, Math.hypot(sp.x - prevX, sp.y - prevY), sp.x - prevX, { breath, shadow: a.shadow });
       }
 
       // 完整同步陰影、名牌、圖示與互動判定點，杜絕分離或錯亂
-      if (a.shadow?.active) a.shadow.setPosition(sp.x, sp.y + 2);
+      if (a.shadow?.active) {
+        const breathMod = 1 - (breath - 1) * 0.6;
+        const k = (1 - 0.16 * gaitLift) * breathMod;
+        a.shadow
+          .setPosition(sp.x, sp.y + 2)
+          .setScale(a.shadowBaseSx * k, a.shadowBaseSy * k)
+          .setAlpha(a.shadowBaseAlpha * (1 - 0.18 * gaitLift))
+          .setDepth(Math.max(2, npcDepth - 0.15));
+      }
       if (a.plate?.active) a.plate.setPosition(sp.x, sp.y - 112);
       if (a.icon?.active) a.icon.setX(sp.x);
       if (a.interactObj) { a.interactObj.x = sp.x; a.interactObj.y = sp.y; }
@@ -239,6 +260,7 @@ export class LivingNpcEngine {
     this.agents.forEach((a) => {
       a.ring?.destroy();
       a.bubble?.destroy();
+      if (a.shadow?.active) a.shadow.destroy();
     });
     this.agents = [];
   }

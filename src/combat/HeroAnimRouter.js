@@ -18,7 +18,7 @@ export const HERO_ANIM_SHORT = {
   assassin: 'a',
 };
 
-// 雙圖集就緒清單：各職業第 2～13 批產出後逐一開啟，未開啟職業自動無縫沿用舊圖不產生 404
+// 雙圖集就緒清單：全 6 職業皆已啟用 v307 基礎＋技能雙圖集
 export const HERO_V307_READY = {
   warrior:  { base: true,  skills: true  },
   ranger:   { base: true,  skills: true  },
@@ -220,16 +220,16 @@ export function getActionAnimDurationMs(action) {
 
 export function getHeroAtlasInfo(classId) {
   const cid = HERO_PREFIX[classId] ? classId : 'warrior';
-  const ready = HERO_V307_READY[cid] || { base: false, skills: false };
+  const ready = HERO_V307_READY[cid] || { base: true, skills: true };
   return {
     cid,
     prefix: HERO_PREFIX[cid],
     short: HERO_ANIM_SHORT[cid],
     baseReady: !!ready.base,
     skillsReady: !!ready.skills,
-    baseKey: ready.base ? `atlas_${cid}_base_v307` : `atlas_${cid}`,
-    basePng: ready.base ? `./assets/heroes/atlas_${cid}_base_v307.png?v=309` : `./assets/heroes/atlas_${cid}.png?v=66`,
-    baseJson: ready.base ? `./assets/heroes/atlas_${cid}_base_v307.json?v=309` : `./assets/heroes/atlas_${cid}.json?v=66`,
+    baseKey: `atlas_${cid}_base_v307`,
+    basePng: `./assets/heroes/atlas_${cid}_base_v307.png?v=309`,
+    baseJson: `./assets/heroes/atlas_${cid}_base_v307.json?v=309`,
     skillsKey: `atlas_${cid}_skills_v307`,
     skillsPng: `./assets/heroes/atlas_${cid}_skills_v307.png?v=307`,
     skillsJson: `./assets/heroes/atlas_${cid}_skills_v307.json?v=307`,

@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '../..'));
 
 // 棘輪基準上限（現行實測基準 1337 + 0 餘裕；日後每移除一批 !important 應同步下調此常數）
-export const MAX_IMPORTANT = 1337;
+export const MAX_IMPORTANT = 1311;
 
 function stripCssComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -280,7 +280,9 @@ export class HeroSkillShowcase {
         if (!meta) return;
         rec.frames = meta.frames || {};
         rec.img.onload = () => {
-          if (pngUrl.includes('atlas_ranger')) {
+          // 離線精細去背資產（_v307 / _dir12）已無白底，略過 CPU 像素掃描；僅保留給未去背舊圖備援
+          const isOfflineKeyed = pngUrl.includes('_v307') || pngUrl.includes('_dir12');
+          if (pngUrl.includes('atlas_ranger') && !isOfflineKeyed) {
             try {
               const oc = document.createElement('canvas');
               oc.width = rec.img.naturalWidth;

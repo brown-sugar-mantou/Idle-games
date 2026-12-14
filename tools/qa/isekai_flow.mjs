@@ -1,6 +1,5 @@
 // V391 S2b：開局流程邏輯（性別→序章→抽系統→強制劇本→覺醒）。用法：node tools/qa/isekai_flow.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-import fs from 'node:fs';
 const [root, ver = '399'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -8,7 +7,7 @@ const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);
 const ff = await imp('config/featureFlags.js'); ff.resetFeatureFlagCache();
 const sv = await imp('logic/saveSystem.js');
 const fl = await imp('logic/isekaiFlow.js');
-const opening = JSON.parse(fs.readFileSync(`${root}/src/data/story/isekai/opening.json`, 'utf8'));
+const opening = (await imp('data/story/isekai/opening.js')).default;
 let fail = 0;
 const ok = (c, n) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) fail++; };
 const mk = () => { const s = sv.createInitialState('warrior'); s.isekai.awakening.stage = 'novice'; s.nickname = '測試者'; s.isekai.rng.runSeed = 12345; return s; };

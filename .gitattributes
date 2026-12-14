@@ -1,0 +1,25 @@
+# ==============================================================================
+# Git Attributes & Optional Git LFS Template for Raw Art Sources (`art/**`)
+# ==============================================================================
+# NOTE:
+#   The Git LFS filter rules below are intentionally COMMENTED OUT by default
+#   so contributors and CI/VM environments without `git-lfs` installed can
+#   commit, checkout, and push normally without filter errors.
+#
+#   When the team is ready to migrate `art/**` (~531 MB raw offline source art;
+#   unused at game runtime) to Git LFS during a scheduled maintenance window:
+#     1. Install git-lfs (`git lfs install`)
+#     2. Uncomment the four `art/**` lines below
+#     3. Run `git lfs migrate import --include="art/**/*.{png,webp,jpg,psd}"`
+#        (or use `tools/art/archive_raw_art.sh` to archive externally instead)
+#     4. For fast CI / code-only clones, set `GIT_LFS_SKIP_SMUDGE=1` and pull
+#        only needed art folders via `git lfs pull --include="art/story/**"`.
+#
+#   See `docs/asset-cleanup-plan.md` §3 for full migration guidance.
+# ==============================================================================
+
+# --- Ready-to-enable Git LFS rules for raw offline art sources ---
+# art/**/*.png filter=lfs diff=lfs merge=lfs -text
+# art/**/*.webp filter=lfs diff=lfs merge=lfs -text
+# art/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+# art/**/*.psd filter=lfs diff=lfs merge=lfs -text

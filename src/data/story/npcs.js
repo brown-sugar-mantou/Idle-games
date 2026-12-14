@@ -80,7 +80,7 @@ export const STORY_NPCS = {
   marshal: { name: '懸賞官', title: '懸賞公告碑', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_marshal_idle_0', portrait: './assets/story/portraits/marshal.webp', match: { town: 'town_plaza', names: ['懸賞官'] }, idle: ['有空再來。'] },
   master: { name: '技能導師', title: '技能神殿', atlas: './assets/towns/atlas_town_npc_plaza', frame: 'plaza_npc_master_idle_0', portrait: './assets/story/portraits/master.webp', match: { town: 'town_plaza', names: ['技能導師'] }, idle: ['有空再來。'] },
   lauren: { name: '邊境督軍', title: '勞倫·霍克', icon: '🔥', portrait: './assets/story/portraits/lauren.webp', match: null, idle: [] },
-  echo: { name: '回聲', title: '前一位歸來者', icon: '👥', portrait: null, match: null, idle: [] },
+  echo: { name: '回聲', title: '前一位歸來者', icon: '👥', portrait: './assets/story/portraits/echo.webp', match: null, idle: [] },
   sys: { name: '', title: '', icon: '', portrait: null, match: null, idle: [] },      // 旁白（無頭像）
 };
 

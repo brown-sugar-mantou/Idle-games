@@ -8,7 +8,7 @@
   格名：<前綴>12_a<角度>_{walk,idle,atk1}_<i>（前綴 novice_m＝xm、novice_f＝xf）
 與法師的 12 向圖集同格式，所以 HeroDir12.js 可以直接沿用，只要把 cid 換成 novice_m／novice_f。
 """
-import json, os
+import json, os, sys
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -27,6 +27,14 @@ def strip(cid, a, act, n):
 
 
 def main():
+    if not os.path.isdir(SRC) or not any(f.endswith('_strip.png') for f in os.listdir(SRC)):
+        print(
+            f'[pack_novice_atlas] 找不到中間切圖目錄或目錄為空：{SRC}\n'
+            '提示：docs/protagonist/out/ 已移出 Git 追蹤（屬可重建中間物）。\n'
+            '請先執行 tools/art/sprite_process.py 自 art/protagonist/ 重新產出 *_strip.png，再重新執行本腳本。',
+            file=sys.stderr,
+        )
+        sys.exit(1)
     for cid, pre in PREFIX.items():
         sheet = Image.new('RGBA', (8 * CELL, 14 * CELL), (0, 0, 0, 0))
         frames = {}

@@ -1,6 +1,5 @@
 // V392 S3：系統升階引擎。用法：node tools/qa/isekai_arc.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-import fs from 'node:fs';
 const [root, ver = '399'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -9,8 +8,8 @@ const ff = await imp('config/featureFlags.js'); ff.resetFeatureFlagCache();
 const sv = await imp('logic/saveSystem.js');
 const arc = await imp('logic/sysArc.js');
 const goals = await imp('data/story/isekai/actGoals.js');
-const J = (f) => JSON.parse(fs.readFileSync(`${root}/src/data/story/isekai/${f}`, 'utf8'));
-const acts = J('systemActs.json'); const systems = J('systems.json');
+const acts = (await imp('data/story/isekai/systemActs.js')).default;
+const systems = (await imp('data/story/isekai/systems.js')).default;
 let fail = 0;
 const ok = (c, n) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) fail++; };
 const mk = (sys, lv = 1, maxStage = 1) => { const s = sv.createInitialState('warrior'); s.isekai.awakening.stage = 'awakened'; s.isekai.system = { id: sys, tier: 0, seed: 1 }; s.level = lv; s.maxStageReached = maxStage; s.stage = maxStage; s.equipment = {}; s.inventory = []; return s; };

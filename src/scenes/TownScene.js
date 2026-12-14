@@ -49,6 +49,7 @@ export class TownScene extends Phaser.Scene {
     this.townData = TOWN_CH1;
     this.hero = null;
     this.heroShadow = null;
+    this.heroCastShadow = null;
     this.heroDir = 'down';
     this.heroIsMoving = false;
     this.heroStopAt = 0;
@@ -81,6 +82,8 @@ export class TownScene extends Phaser.Scene {
     this._layoutInfo = TOWN_LAYOUTS[chIdx] || null;
     this._layoutRetried = !!data?.layoutRetried;
     this.hero = null; // 場景重啟時舊英雄已被銷毀，避免 create 提早結束後 update 去碰已銷毀的物件
+    this.heroShadow = null;
+    this.heroCastShadow = null;
     this._layoutMode = false;
     this.layout = null; this.layoutCol = null; this.layoutDepth = null; this.layoutBuildings = [];
     this._bldClick = null;
@@ -230,13 +233,17 @@ export class TownScene extends Phaser.Scene {
       if (!pt.scale) pt.scale = 0.62;
       const start = wps[0];
       const isGuard = pt.isGuard ?? pt.frame.includes('guard');
+      const scaleRatio = pt.scale / 0.62;
+      const shSx = 0.76 * scaleRatio;
+      const shSy = 0.28 * scaleRatio;
+      const startDepth = this.layoutDepth ? this.layoutDepth.depthFor(start.x, start.y) : start.y;
       const sh = this.add.image(start.x, start.y + 2, 'fx_glow')
-        .setTint(0x000000).setScale(0.95, 0.34).setAlpha(0.48).setDepth(2);
+        .setTint(0x000000).setScale(shSx, shSy).setAlpha(0.44).setDepth(Math.max(2, startDepth - 0.15));
       const hasNpcAnim = this.anims.exists(`${pt.frame}_idle`);
       const spr = (hasNpcAnim
         ? this.add.sprite(start.x, start.y, npcAtlasKey, `${pt.frame}_idle_0`)
         : this.add.image(start.x, start.y, td.atlasKey, pt.frame))
-        .setOrigin(0.5, 0.92).setScale(pt.scale).setDepth(start.y);
+        .setOrigin(0.5, 0.92).setScale(pt.scale).setDepth(startDepth);
       if (hasNpcAnim) spr.play(`${pt.frame}_idle`);
       const plate = this.addNameplate(start.x, start.y - 108, `${isGuard ? '🛡️' : '💬'} ${pt.name}`, isGuard ? '#93c5fd' : '#bbf7d0');
       const interactObj = {
@@ -256,6 +263,8 @@ export class TownScene extends Phaser.Scene {
         hasAnim: hasNpcAnim,
         dustAt: 0,
         shadow: sh,
+        shSx,
+        shSy,
         plate,
         interactObj,
         waypoints: pt.waypoints,
@@ -276,14 +285,29 @@ export class TownScene extends Phaser.Scene {
     this.petLabel = this.add.text(td.spawn.x - 52, td.spawn.y - 46, '', { fontSize: '13px', color: '#fde68a', fontFamily: 'Noto Sans TC, sans-serif', fontStyle: 'bold', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5).setDepth(td.spawn.y + 3);
     this._lastTownPetId = null;
     this._petTrailAt = 0;
+    const spawnDepth = this.layoutDepth
+      ? this.layoutDepth.depthFor(td.spawn.x, td.spawn.y + (this.layoutCol?.hero?.footOff ?? 24))
+      : td.spawn.y;
     this.heroShadow = this.add.image(td.spawn.x, td.spawn.y + 30, 'fx_glow')
-      .setTint(0x000000).setScale(0.86, 0.32).setAlpha(0.50).setDepth(3);
+      .setTint(0x000000).setScale(0.92, 0.34).setAlpha(0.54).setDepth(Math.max(3, spawnDepth - 0.45));
     // v312-2: 防呆檢查 WebGL 貼圖就緒，避免切換職業競態導致 glTexture=null 黑屏崩潰
     const heroTexReady = isAtlasTextureReady(this, atlasKey, initFrame);
+    this.heroCastShadow = (heroTexReady
+      ? this.add.image(td.spawn.x - 10, td.spawn.y + 24, atlasKey, initFrame)
+        .setTint(0x000000).setScale(0.56, 0.24).setAlpha(0.26).setVisible(true)
+      : this.add.image(td.spawn.x - 10, td.spawn.y + 24, 'fx_glow')
+        .setTint(0x000000).setScale(0.56, 0.24).setAlpha(0.26).setVisible(false))
+      .setDepth(Math.max(3.1, spawnDepth - 0.15));
+    const killHeroShadows = () => {
+      if (this.heroCastShadow) { try { this.heroCastShadow.destroy(); } catch { /* ignore */ } this.heroCastShadow = null; }
+      if (this.heroShadow) { try { this.heroShadow.destroy(); } catch { /* ignore */ } this.heroShadow = null; }
+    };
+    this.events.once('shutdown', killHeroShadows);
+    this.events.once('destroy', killHeroShadows);
     this.hero = (heroTexReady
       ? this.add.sprite(td.spawn.x, td.spawn.y, atlasKey, initFrame).setScale(0.56)
       : this.add.sprite(td.spawn.x, td.spawn.y, 'fx_glow').setScale(0.56).setAlpha(0.01))
-      .setDepth(td.spawn.y);
+      .setDepth(spawnDepth);
     const initIdleKey = `${this.getHeroPrefix(cid)}_down_idle`;
     if (heroTexReady && this.anims.exists(initIdleKey)) {
       this.hero.play(initIdleKey, true);
@@ -295,6 +319,7 @@ export class TownScene extends Phaser.Scene {
         this.hero.setTexture(atlasKey, initFrame).setAlpha(1);
         const ik = `${this.getHeroPrefix(cid)}_down_idle`;
         if (this.anims.exists(ik)) this.hero.play(ik, true);
+        this._syncHeroShadows();
       };
       if (safeQueueAtlas(this, atlasKey, hInfoNow.basePng, hInfoNow.baseJson)) {
         this.load.once('complete', () => waitAtlasReady(this, atlasKey, applyHeroReady));
@@ -482,20 +507,23 @@ export class TownScene extends Phaser.Scene {
     }
     const safePos = this.resolveSafeNpcPos(rawX, rawY);
     npc = { ...npc, x: safePos.x, y: safePos.y };
+    const npcScale = npc.scale || 0.62;
+    const scaleRatio = npcScale / 0.62;
+    const npcDepth = this.layoutDepth ? this.layoutDepth.depthFor(npc.x, npc.y) : npc.y;
     const sh = this.add.image(npc.x, npc.y + 2, 'fx_glow')
-      .setTint(action.startsWith('gimmick_') ? 0xf59e0b : 0x8b5cf6).setScale(1.05, 0.38).setAlpha(0.36).setDepth(2);
+      .setTint(0x000000).setScale(0.76 * scaleRatio, 0.28 * scaleRatio).setAlpha(0.44).setDepth(Math.max(2, npcDepth - 0.15));
     const nAtlas = this.npcAtlasKey || atlasKey.replace('town_atlas_', 'town_npc_atlas_');
     const hasAnim = this.anims.exists(`${npc.frame}_idle`);
     const spr = (hasAnim
       ? this.add.sprite(npc.x, npc.y, nAtlas, `${npc.frame}_idle_0`)
       : this.add.image(npc.x, npc.y, atlasKey, npc.frame))
-      .setOrigin(0.5, 0.92).setScale(npc.scale || 0.62).setDepth(npc.y);
+      .setOrigin(0.5, 0.92).setScale(npcScale).setDepth(npcDepth);
     if (hasAnim) {
       spr.play({ key: `${npc.frame}_idle`, startFrame: Math.floor(Math.random() * 4) });
     } else {
       this.tweens.add({
         targets: spr,
-        scaleY: (npc.scale || 0.62) * 1.03,
+        scaleY: npcScale * 1.03,
         duration: 1300 + Math.random() * 400,
         yoyo: true,
         repeat: -1,
@@ -657,6 +685,39 @@ export class TownScene extends Phaser.Scene {
     return list;
   }
 
+  _syncHeroShadows() {
+    if (!this.hero?.active) return;
+    const heroDepth = this.hero.depth ?? (this.layoutDepth
+      ? this.layoutDepth.depthFor(this.hero.x, this.hero.y + (this.layoutCol?.hero?.footOff ?? 24))
+      : this.hero.y);
+    if (this.heroShadow?.active) {
+      this.heroShadow
+        .setPosition(this.hero.x, this.hero.y + 30)
+        .setDepth(Math.max(3, heroDepth - 0.45));
+    }
+    if (this.heroCastShadow?.active) {
+      const texKey = this.hero.texture?.key;
+      const frameName = this.hero.frame?.name;
+      const ready = !!texKey && texKey !== 'fx_glow' && this.hero.alpha > 0.05 && isAtlasTextureReady(this, texKey, frameName);
+      if (ready) {
+        if (this.heroCastShadow.texture?.key !== texKey || this.heroCastShadow.frame?.name !== frameName) {
+          this.heroCastShadow.setTexture(texKey, frameName);
+        }
+        const sx = Math.abs(this.hero.scaleX || 0.56);
+        this.heroCastShadow
+          .setPosition(this.hero.x - 10, this.hero.y + 24)
+          .setScale(sx, 0.24)
+          .setFlipX(!!this.hero.flipX)
+          .setTint(0x000000)
+          .setAlpha(0.26)
+          .setDepth(Math.max(3.1, heroDepth - 0.15))
+          .setVisible(true);
+      } else {
+        this.heroCastShadow.setVisible(false);
+      }
+    }
+  }
+
   teleportHeroTo(tx, ty) {
     if (!this.hero) return;
     const ring = this.add.image(this.hero.x, this.hero.y, 'fx_glow')
@@ -665,8 +726,11 @@ export class TownScene extends Phaser.Scene {
 
     this.hero.setPosition(tx, ty);
     this.moveTarget = null;
-    this.hero.setDepth(ty);
-    if (this.heroShadow) this.heroShadow.setPosition(tx, ty + 42);
+    const heroDepth = this.layoutDepth
+      ? this.layoutDepth.depthFor(tx, ty + (this.layoutCol?.hero?.footOff ?? 24))
+      : ty;
+    this.hero.setDepth(heroDepth);
+    this._syncHeroShadows();
 
     const destRing = this.add.image(tx, ty, 'fx_glow')
       .setTint(0x38bdf8).setScale(0.3).setAlpha(0.95).setDepth(4800);
@@ -687,12 +751,15 @@ export class TownScene extends Phaser.Scene {
       if (isAtlasTextureReady(this, atlasKey, targetFrame)) {
         this.hero.setTexture(atlasKey, targetFrame).setAlpha(1);
         if (this.anims.exists(`${prefix}_${dir}_idle`)) this.hero.play(`${prefix}_${dir}_idle`, true);
+        this._syncHeroShadows();
       } else if (this.load) {
+        if (this.heroCastShadow?.active) this.heroCastShadow.setVisible(false);
         const applyTex = () => {
           this.registerHeroAnims(cid);
           if (this.hero?.active && isAtlasTextureReady(this, atlasKey, targetFrame)) {
             this.hero.setTexture(atlasKey, targetFrame).setAlpha(1);
             if (this.anims.exists(`${prefix}_${dir}_idle`)) this.hero.play(`${prefix}_${dir}_idle`, true);
+            this._syncHeroShadows();
           }
         };
         if (safeQueueAtlas(this, atlasKey, hInfo.basePng, hInfo.baseJson)) {
@@ -702,6 +769,8 @@ export class TownScene extends Phaser.Scene {
           waitAtlasReady(this, atlasKey, applyTex);
         }
       }
+    } else {
+      this._syncHeroShadows();
     }
   }
 
@@ -940,9 +1009,6 @@ export class TownScene extends Phaser.Scene {
     }
 
     this.hero.setDepth(this.layoutDepth.depthFor(this.hero.x, this.hero.y + this.layoutCol.hero.footOff));
-    if (this.heroShadow) {
-      this.heroShadow.setPosition(this.hero.x, this.hero.y + 30);
-    }
     if (this.heroNameText) {
       this.heroNameText.setPosition(this.hero.x, this.hero.y - 54);
       const curNick = (this.callbacks?.getState?.()?.nickname || window.__IDLE_ARPG_BRIDGE__?.getState?.()?.nickname || '冒險者').trim();
@@ -952,6 +1018,7 @@ export class TownScene extends Phaser.Scene {
     this.selfMarker?.update(this.hero, time);
     this._guideBeacon?.update(time);
     this.updateHeroAnim(vx, vy, time);
+    this._syncHeroShadows();
     if (this.petBuddy && this.hero) {
       const st = this.callbacks?.getState?.();
       const pet = getPetDef(st?.equippedPetId);
@@ -1300,15 +1367,23 @@ export class TownScene extends Phaser.Scene {
         if (isMoving) applyNpcAnim(this, p.spr, p.frame, 'walk', p.spr.x - gaitPX, p.spr.y - gaitPY);
         else applyNpcAnim(this, p.spr, p.frame, 'idle', faceDx ?? 0, faceDy);
       }
-      p.shadow.setPosition(p.spr.x, p.spr.y + 2);
+      const pDepth = this.layoutDepth ? this.layoutDepth.depthFor(p.spr.x, p.spr.y) : p.spr.y;
+      p.spr.setDepth(pDepth);
+      if (p.shadow?.active) {
+        p.shadow.setPosition(p.spr.x, p.spr.y + 2).setDepth(Math.max(2, pDepth - 0.15));
+      }
       if (p.hasAnim && p.frame) {
         // v319: 步態（起伏／微擺／前傾／影子縮放），停下自動緩動回正
         npcGaitStep(p.spr, p.frame, dt, Math.hypot(p.spr.x - gaitPX, p.spr.y - gaitPY), p.spr.x - gaitPX, { shadow: p.shadow });
       } else {
         p.spr.setRotation(0);
-        p.shadow.setScale(isMoving ? 0.95 + Math.sin(time * 0.014) * 0.08 : 0.95, 0.34);
+        if (p.shadow?.active) {
+          const baseSx = p.shSx ?? 0.76;
+          const baseSy = p.shSy ?? 0.28;
+          const pulse = isMoving ? 1 + Math.sin(time * 0.014) * 0.07 : 1;
+          p.shadow.setScale(baseSx * pulse, baseSy * pulse).setAlpha(0.44);
+        }
       }
-      p.spr.setDepth(this.layoutDepth.depthFor(p.spr.x, p.spr.y));
       if (p.plate) p.plate.setPosition(p.spr.x, p.spr.y - 108);
       if (p.interactObj) {
         p.interactObj.x = p.spr.x;
@@ -1368,13 +1443,16 @@ export class TownScene extends Phaser.Scene {
         if (isMoving) applyNpcAnim(this, r.spr, r.frame, 'walk', r.spr.x - gaitRX, r.spr.y - gaitRY);
         else applyNpcAnim(this, r.spr, r.frame, 'idle', faceDx ?? 0, faceDy);
       }
-      r.shadow.setPosition(r.spr.x, r.spr.y + 2);
+      const rDepth = this.layoutDepth ? this.layoutDepth.depthFor(r.spr.x, r.spr.y) : r.spr.y;
+      r.spr.setDepth(rDepth);
+      if (r.shadow?.active) {
+        r.shadow.setPosition(r.spr.x, r.spr.y + 2).setDepth(Math.max(2, rDepth - 0.15));
+      }
       if (r.hasAnim && r.frame) {
         npcGaitStep(r.spr, r.frame, dt, Math.hypot(r.spr.x - gaitRX, r.spr.y - gaitRY), r.spr.x - gaitRX, { shadow: r.shadow });
       } else {
         r.spr.setRotation(0);
       }
-      r.spr.setDepth(this.layoutDepth.depthFor(r.spr.x, r.spr.y));
       if (r.plate) r.plate.setPosition(r.spr.x, r.spr.y - 112);
       if (r.icon) r.icon.x = r.spr.x;
       if (r.interactObj) {

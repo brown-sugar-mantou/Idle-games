@@ -1,6 +1,5 @@
 // V393 S4：系統委託（systemBounty）。用法：node tools/qa/isekai_bounty.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-import fs from 'node:fs';
 const [root, ver = '399'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -11,7 +10,7 @@ const arc = await imp('logic/sysArc.js');
 const bo = await imp('logic/systemBounty.js');
 const bg = await imp('data/story/isekai/bountyGoals.js');
 const goals = await imp('data/story/isekai/actGoals.js');
-const systems = JSON.parse(fs.readFileSync(`${root}/src/data/story/isekai/systems.json`, 'utf8'));
+const systems = (await imp('data/story/isekai/systems.js')).default;
 let fail = 0;
 const ok = (c, n) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) fail++; };
 const mk = (sys, lv = 1, maxStage = 1) => { const s = sv.createInitialState('warrior'); s.isekai.awakening.stage = 'awakened'; s.isekai.system = { id: sys, tier: 0, seed: 1 }; s.level = lv; s.maxStageReached = maxStage; s.stage = maxStage; s.equipment = {}; s.inventory = []; return s; };

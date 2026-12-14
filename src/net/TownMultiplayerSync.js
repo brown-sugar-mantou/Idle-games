@@ -120,10 +120,14 @@ export class TownMultiplayerSync {
     const cx = info.x || (this.townData.spawn?.x || 2048);
     const cy = info.y || (this.townData.spawn?.y || 1400);
 
-    const shadow = s.add.ellipse(cx, cy + 30, 44, 17, 0x000000, 0.45).setDepth(3);
+    const depth = this._depthAt(cx, cy);
+    const shadow = (s.textures?.exists?.('fx_glow')
+      ? s.add.image(cx, cy + 30, 'fx_glow').setTint(0x000000).setScale(0.74, 0.26).setAlpha(0.40)
+      : s.add.ellipse(cx, cy + 30, 44, 17, 0x000000, 0.40))
+      .setDepth(Math.max(3, depth - 0.2));
     const body = s.add.sprite(cx, cy, atlasKey, first)
       .setScale(MP_REMOTE_SCALE)
-      .setDepth(this._depthAt(cx, cy))
+      .setDepth(depth)
       .setInteractive({ useHandCursor: true });
     const actor = {
       uid: info.uid, info: { ...info }, body, shadow, label: null, bubble: null, bubbleUntil: 0,
@@ -314,14 +318,20 @@ export class TownMultiplayerSync {
         if (s.anims.exists(idleKey)) { if (b.anims.currentAnim?.key !== idleKey || !b.anims.isPlaying) b.play(idleKey, true); }
         else if (b.anims.isPlaying) b.anims.stop();
       }
-      b.setDepth(this._depthAt(b.x, b.y));
-      actor.shadow.setPosition(b.x, b.y + 30).setDepth(3);
+      const depth = this._depthAt(b.x, b.y);
+      b.setDepth(depth);
 
       // 近身（離英雄 < 96px）：半透明、不吃點擊 → 人擠在一起時看得到自己、也點得到後面的設施與 NPC
       const near = Math.hypot(b.x - hx, b.y - hy) < MP_NEAR_FADE;
       actor.a += ((near ? 0.42 : 1) - actor.a) * Math.min(1, dt * 8);
       b.setAlpha(actor.a);
-      actor.shadow.setAlpha(0.45 * actor.a);
+      if (actor.shadow?.active) {
+        actor.shadow
+          .setPosition(b.x, b.y + 30)
+          .setDepth(Math.max(3, depth - 0.2))
+          .setVisible(!!b.visible && !this.hideOthers)
+          .setAlpha(0.40 * actor.a);
+      }
       if (b.input) b.input.enabled = !near;
       // 名牌：只有最近 12 位與滑鼠移上去的人顯示
       actor.label.setVisible(this._labelSet.has(actor.uid) || actor.hover).setPosition(b.x, b.y - 54).setDepth(b.depth + 120).setAlpha(near ? 0.6 : 1);
@@ -459,21 +469,34 @@ export class TownMultiplayerSync {
   }
 
   _destroyActor(actor) {
+    if (!actor) return;
     actor.body?.destroy();
     actor.shadow?.destroy();
     actor.label?.destroy();
     actor.bubble?.destroy();
+    actor.body = null;
+    actor.shadow = null;
+    actor.label = null;
+    actor.bubble = null;
+  }
+
+  stop() {
+    this._unsub?.();
+    this._unsub = null;
+    if (this._heroBubbleTimer) {
+      this._heroBubbleTimer.remove(false);
+      this._heroBubbleTimer = null;
+    }
+    if (this._heroBubble?.active) this._heroBubble.destroy();
+    this._heroBubble = null;
+    this._destroyAll();
+    this._players.clear();
+    this._pending.clear();
   }
 
   destroy() {
     this._destroyed = true;
-    this._unsub?.();
-    this._unsub = null;
+    this.stop();
     this._unmountSocialBar();
-    if (this._heroBubble?.active) this._heroBubble.destroy();
-    for (const a of this.remoteActors.values()) this._destroyActor(a);
-    this.remoteActors.clear();
-    this._players.clear();
-    this._pending.clear();
   }
 }
