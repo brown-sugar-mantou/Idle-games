@@ -6,6 +6,7 @@
   "scripts": {
     "serve": "python3 -m http.server 8080",
     "check:version": "node tools/release/bump_version.mjs --check",
+    "check:css": "node tools/qa/check_css_budget.mjs",
     "test:logic": "node tools/qa/run_logic_all.mjs all",
     "test:track": "node tools/qa/run_logic_all.mjs",
     "test:story": "node tools/story/validate.mjs .",

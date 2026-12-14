@@ -36,5 +36,8 @@ jobs:
       - name: 檢查 ?v= 版號一致性與零循環依賴
         run: npm run check:version
 
+      - name: 檢查 CSS !important 上限與 index.html 零內嵌樣式
+        run: npm run check:css
+
       - name: 執行全量純邏輯測試與劇情資料驗證
         run: npm run test:logic

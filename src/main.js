@@ -37,7 +37,7 @@ import { recalcPlayerStats, getExpToNext, getUpgradeCost, calcRebirthCrystals, f
 import { BALANCE } from './data/balance.js?v=398';
 import { sysEmit } from './systems/runtime.js?v=398';
 import { bloodAdd, bloodStepCrossed, relicClaim } from './logic/sysStory.js?v=398';
-import { luckStep, bankDeposit, bankRelease, bankFill, XP_BANK } from './logic/sysStory2.js?v=398';
+import { luckStep, bankDeposit } from './logic/sysStory2.js?v=398';
 import { localSaveKey } from './logic/saveSlot.js?v=398';
 import { createInitialState, loadGame, saveGame, calcOfflineProgress, migrateSave, isSaveReadOnly, sanitizeTier, compactForCloud, expandFromCloud, estimateSaveBytes, CLOUD_DOC_SOFT_LIMIT_BYTES } from './logic/saveSystem.js?v=398';
 import {
@@ -59,8 +59,11 @@ import { TownScene } from './scenes/TownScene.js?v=398';
 import { TOWN_SPLASHES } from './data/towns/splashes.js?v=398';
 import { PLAZA_IDX } from './data/towns/plaza.js?v=398';
 import { DashboardUI } from './ui/DashboardUI.js?v=398';
-import { hookWorldMap25D, openWorldMap25D, closeWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=398';
-import { initHudOverhaulV217 } from './ui/HudOverhaulV217.js?v=398';
+import { openWorldMap25D, toggleWorldMap25D } from './ui/WorldMap25D.js?v=398';
+import { installDashboardPatches, initUiBootstrap } from './app/uiBootstrap.js?v=398';
+import { calcTotalEarnedSkillPoints, calibrateSkillPoints } from './app/skillPointCalibrator.js?v=398';
+import { ensureClassProgress, syncActiveClassProgress, snapshotHeroToProfile, switchStateToClass } from './app/classProfileManager.js?v=398';
+import { createXpBankController } from './app/xpBankController.js?v=398';
 import { UniversalTooltip } from './ui/UniversalTooltip.js?v=398';
 import { SkillSpecModal } from './ui/SkillSpecModal.js?v=398';
 import { ClassMechanicModal } from './ui/ClassMechanicModal.js?v=398';
@@ -102,28 +105,8 @@ function townModalChapterIdx(idx) { return idx >= PLAZA_IDX ? Math.min(9, getCha
 let selectedLobbyClass = gameState.classId || 'warrior';
 let gameStarted = false;
 
-function calcTotalEarnedSkillPoints(st) {
-  const lv = Math.max(1, Number(st?.level || 1));
-  return lv; // Lv.1 起始 1 點，每升 1 級獲得 1 點，單一真相來源防洗點溢位
-}
-
-function calcSpentSkillPoints(tree) {
-  if (!tree || typeof tree !== 'object') return 0;
-  return Object.values(tree).reduce((sum, lv) => sum + Math.max(0, Number(lv || 1) - 1), 0);
-}
-
-function calibrateSkillPoints(st) {
-  if (!st) return;
-  const totalEarned = calcTotalEarnedSkillPoints(st);
-  const spent = calcSpentSkillPoints(st.skillTree || {});
-  const maxAllowedRem = Math.max(0, totalEarned - spent);
-  if (typeof st.skillPoints !== 'number' || Number.isNaN(st.skillPoints) || st.skillPoints > maxAllowedRem) {
-    st.skillPoints = maxAllowedRem;
-  }
-}
-
 calibrateSkillPoints(gameState);
-hookWorldMap25D(DashboardUI);
+installDashboardPatches(DashboardUI);
 
 function persistAll(syncCloud = false) {
   if (window.__WIPE_IN_PROGRESS__) return;
@@ -149,34 +132,17 @@ function applyTierToEngines() {
 }
 
 // V398 S6 經驗蓄能壓級鎖：上鎖／解鎖。解鎖時把存起來的經驗一次發放（不再乘倍率），並獲得 10 分鐘全屬性爆發（蓄越滿越強）
-function toggleXpBank() {
-  const iso = gameState?.isekai;
-  if (!iso || !isFeatureOn('isekai') || iso.system?.id !== 'xp_bank') return;
-  const xb = iso.xpbank;
-  if (!xb.on) { xb.on = true; ui.addLog('🔒 壓級鎖啟動：之後獲得的經驗存進反應爐（暫停升級）。想爆發時再點一次解鎖。', 'system'); }
-  else {
-    const need = getExpToNext(gameState.level || 1);
-    const r = bankRelease(xb, need, iso.system.tier || 0);
-    if (r) {
-      if (r.exp > 0) grantExp(r.exp, { raw: true, skipGap: true, skipTrack: true });
-      ui.addLog(r.pct > 0 ? `💥 壓級釋放！經驗 +${r.exp}，全屬性 +${r.pct}%（${Math.round(XP_BANK.burstMs / 60000)} 分鐘）` : '🔓 壓級鎖解除（沒有存到經驗，無爆發）', 'victory');
-      if (r.exp > 0 && arcNote('xp_release', 1, { chapter: Math.max(1, Math.ceil((gameState.stage || 1) / 10)) })) arcChanged();
-    }
-  }
-  refreshStatsAndUI(); persistAll(true); isekaiUI?.refreshPill?.();
-}
-function xpBankView() {
-  const iso = gameState?.isekai;
-  if (!iso || !isFeatureOn('isekai') || iso.system?.id !== 'xp_bank') return null;
-  const xb = iso.xpbank, now = Date.now();
-  return { on: xb.on, fill: bankFill(xb, getExpToNext(gameState.level || 1)), bank: xb.bank, pct: xb.pct > 0 && xb.until > now ? xb.pct : 0, remainMs: Math.max(0, xb.until - now), tier: iso.system.tier || 0 };
-}
-// 爆發結束：每秒檢查一次，到期就重算屬性
-function tickXpBank() {
-  const xb = gameState?.isekai?.xpbank;
-  if (!xb || !(xb.pct > 0) || xb.until > Date.now()) return;
-  xb.pct = 0; xb.until = 0; refreshStatsAndUI(); ui.addLog('⌛ 壓級爆發結束', 'system');
-}
+const { toggleXpBank, xpBankView, tickXpBank } = createXpBankController({
+  getState: () => gameState,
+  addLog: (msg, cat) => ui.addLog(msg, cat),
+  grantExp: (amount, opts) => grantExp(amount, opts),
+  onXpRelease: (chapter) => {
+    if (arcNote('xp_release', 1, { chapter })) arcChanged();
+  },
+  refreshStatsAndUI: () => refreshStatsAndUI(),
+  persistAll: (syncCloud) => persistAll(syncCloud),
+  refreshPill: () => isekaiUI?.refreshPill?.(),
+});
 
 // V397 S6：劇情新增系統的擊殺效果（onKill 的回傳由各系統決定；旗標關閉或沒有該系統時 sysEmit 回 null）
 function applyStoryKillEffects(mob, k) {
@@ -985,115 +951,6 @@ const ui = new DashboardUI({
     persistAll();
   },
 });
-
-function ensureClassProgress(st = gameState) {
-  if (!st.classProgress) st.classProgress = {};
-  const curId = st.classId || 'warrior';
-  for (const cid of Object.keys(CLASSES)) {
-    if (!st.classProgress[cid]) {
-      st.classProgress[cid] = (cid === curId)
-        ? { level: st.level || 1, exp: st.exp || 0 }
-        : { level: 1, exp: 0 };
-    }
-  }
-  return st.classProgress;
-}
-
-function syncActiveClassProgress(st = gameState) {
-  const cp = ensureClassProgress(st);
-  const curId = st.classId || 'warrior';
-  cp[curId] = { level: st.level || 1, exp: st.exp || 0 };
-}
-
-const HERO_ISOLATED_KEYS = [
-  'nickname', 'level', 'exp', 'skillPoints', 'skillTree', 'skillSpecs', 'runes', 'autoCastByClass', 'classMechanic', 'activeKeystone', 'imprintedAspects', 'paragonNodes', 'paragonGlyphs', 'glyphLevels', 'glyphXp', 'codexUnlocked',
-  'soulCrystals', 'crystalSpent', 'crystalShop', 'peakAlloc', 'abyssTier', 'abyssTierMax', 'rebirthCount', 'gold', 'dust',
-  'stage', 'wave', 'maxStageReached', 'kills', 'upgrades',
-  'equipment', 'inventory', 'vaultTabs', 'vaultItems', 'vaultRules', 'autoSalvage', 'dropFilter', 'cosmetic',
-  'equippedPetId', 'pets', 'unlockedPets', 'petEssence', 'protectStones',
-  'bountyProgress', 'acceptedQuests', 'acceptedQuestDefs',
-  'potionBuffs', 'sanctumLevels', 'bestDummyDps',
-  'claimedAchievements', 'activeTitle', 'maxTowerFloor',
-  'guardBlessCdUntil', 'villagerGiftCdUntil',
-  'ch1ScoutGiftClaimed', 'ch2SmugglerGiftClaimed', 'ch3ChroniclerGiftClaimed',
-  'ch4ForgemasterGiftClaimed', 'ch5ContractorGiftClaimed', 'ch6ShamanGiftClaimed',
-  'ch7WitchdoctorGiftClaimed', 'ch8EngineerGiftClaimed', 'ch9PenitentGiftClaimed',
-  'ch10WeaverGiftClaimed',
-];
-
-function deepCloneSafe(val) {
-  if (val === undefined) return undefined;
-  try { return JSON.parse(JSON.stringify(val)); } catch { return val; }
-}
-
-function createFreshHeroProfile(classId, fallbackNick = '') {
-  const base = createInitialState(classId);
-  const prof = {};
-  for (const k of HERO_ISOLATED_KEYS) {
-    if (base[k] !== undefined) prof[k] = deepCloneSafe(base[k]);
-  }
-  prof.nickname = fallbackNick || '';
-  prof.vaultTabs = [[], [], [], []];
-  prof.vaultItems = [];
-  prof.vaultRules = {};
-  prof.unlockedPets = ['pet_c1'];
-  prof.bountyProgress = { bossKills: 0, claimed: {} };
-  prof.acceptedQuests = [];
-  prof.acceptedQuestDefs = {};
-  prof.potionBuffs = {};
-  prof.sanctumLevels = {};
-  prof.bestDummyDps = 0;
-  return prof;
-}
-
-function snapshotHeroToProfile(st, cid) {
-  if (!st.heroProfiles || typeof st.heroProfiles !== 'object') st.heroProfiles = {};
-  const snap = {};
-  for (const k of HERO_ISOLATED_KEYS) {
-    if (st[k] !== undefined) snap[k] = deepCloneSafe(st[k]);
-  }
-  st.heroProfiles[cid] = snap;
-}
-
-function applyProfileToState(st, prof, classId) {
-  const fresh = createFreshHeroProfile(classId, prof?.nickname || st.nickname || '');
-  for (const k of HERO_ISOLATED_KEYS) {
-    if (prof && prof[k] !== undefined) {
-      st[k] = deepCloneSafe(prof[k]);
-    } else if (fresh[k] !== undefined) {
-      st[k] = deepCloneSafe(fresh[k]);
-    } else {
-      delete st[k];
-    }
-  }
-  if (!Array.isArray(st.vaultTabs) || st.vaultTabs.length < 4) {
-    st.vaultTabs = [Array.isArray(st.vaultItems) ? [...st.vaultItems] : [], [], [], []];
-  }
-}
-
-function switchStateToClass(newClassId, st = gameState) {
-  const cp = ensureClassProgress(st);
-  const oldId = st.classId || 'warrior';
-  cp[oldId] = { level: st.level || 1, exp: st.exp || 0 };
-  snapshotHeroToProfile(st, oldId);
-
-  st.classId = newClassId;
-  if (oldId !== newClassId) {
-    const existingProf = st.heroProfiles?.[newClassId];
-    if (existingProf) {
-      applyProfileToState(st, existingProf, newClassId);
-    } else {
-      const fresh = createFreshHeroProfile(newClassId, st.nickname || '');
-      if (cp[newClassId]?.level > 1) {
-        fresh.level = cp[newClassId].level;
-        fresh.exp = cp[newClassId].exp || 0;
-      }
-      st.heroProfiles[newClassId] = fresh;
-      applyProfileToState(st, fresh, newClassId);
-    }
-  }
-  cp[newClassId] = { level: st.level || 1, exp: st.exp || 0 };
-}
 
 // v232: 10 分鐘滾動經驗效率追蹤器（供經驗條懸停顯示 EXP/hr 與預計升級時間）
 const _expSamples = [];
@@ -3663,8 +3520,8 @@ if (typeof document !== 'undefined') {
   syncV241Strip();
 }
 
-// v253: 啟動新版 22 款暗黑手繪 Buff 圖示列
-initHudOverhaulV217();
+// 集中啟動 UI 增強模組（含 HUD 改版、大廳清晰度、登入介面、背包修復、戰鬥防卡死、白底清理）
+initUiBootstrap(DashboardUI);
 initAllDraggableModals();
 
 

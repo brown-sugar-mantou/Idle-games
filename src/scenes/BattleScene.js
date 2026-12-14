@@ -13,8 +13,7 @@ import { NECRO_SKILLS } from '../data/necroSkills.js?v=398';
 import { ASSASSIN_SKILLS } from '../data/assassinSkills.js?v=398';
 import { getAutoCastRules, applyAutoCastRules } from '../logic/autoCast.js?v=398';
 import { effSkillLevel } from '../logic/skillLevel.js?v=398';
-import { petEnhanceMult } from '../logic/enhanceSystem.js?v=398';
-import { PET_CATALOG, getPetDef, PET_SCHOOLS, getPetRarityMeta, getPetPickupRadius, getPetCodexInfo, codexIds } from '../data/pets.js?v=398';
+import { PET_CATALOG } from '../data/pets.js?v=398';
 import { createStageEncounters, spawnSingleMonster, getChapterIdx, getStageLabel, ZONE_OBSTACLES } from '../data/monsters.js?v=398';
 import { formatNum } from '../logic/statCalc.js?v=398';
 import { MageVfxDirector } from '../vfx/MageVfxDirector.js?v=398';
@@ -28,6 +27,8 @@ import { ParticlePool } from '../vfx/ParticlePool.js?v=398';
 import { TrainingArenaController } from '../combat/TrainingArenaController.js?v=398';
 import { LootFieldController } from '../combat/controllers/LootFieldController.js?v=398';
 import { BattleModeController } from '../combat/controllers/BattleModeController.js?v=398';
+import { PetCompanionController } from '../combat/controllers/PetCompanionController.js?v=398';
+import { SysCombatBridge } from '../combat/controllers/SysCombatBridge.js?v=398';
 import { HERO_V307_READY, getHeroAtlasInfo, getSkillAnimAction, getActionAnimDurationMs, resolveHeroAnimKey, isAtlasTextureReady, safeQueueAtlas, waitAtlasReady } from '../combat/HeroAnimRouter.js?v=398';
 import { playDir12Walk, playDir12Idle, playDir12Attack, setDir12Facing, dir12Cid } from '../combat/HeroDir12.js?v=398';
 import { BattleMiniDpsHud } from '../ui/BattleMiniDpsHud.js?v=398';
@@ -191,6 +192,8 @@ export class BattleScene extends Phaser.Scene {
     this.respawnTimer = 0;
     this.lootField = new LootFieldController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
     this.battleMode = new BattleModeController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
+    this.petCompanion = new PetCompanionController(this);
+    this.sysCombat = new SysCombatBridge(this);
   }
 
   init(data) {
@@ -2546,155 +2549,22 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  // V398 S6 元素異常共振：每次命中掛一種元素異常並疊 1 層；疊滿（階級越高越少）引發爆破（5 秒內部冷卻）。爆破本身用 proc 傷害，不會再疊層。
-  applyResonance(mob, stats, cfg) {
-    if (!mob || mob.hp <= 0 || mob.isTrainingDummy || !mob.sprite) return;
-    const now = this.time.now;
-    const el = cfg.elements[Math.floor(Math.random() * cfg.elements.length)];
-    mob._statuses = mob._statuses || {};
-    mob._statuses[el] = Math.max(mob._statuses[el] || 0, now + 3000);
-    mob._resN = (mob._resN || 0) + 1;
-    if (mob._resN < cfg.stacks || now < (this._resBurstAt || 0)) return;
-    mob._resN = 0; this._resBurstAt = now + cfg.icdMs;
-    const col = { burn: '#fb923c', freeze: '#7dd3fc', shock: '#facc15', poison: '#4ade80' }[el] || '#f0abfc';
-    const base = Math.max(1, Math.round((stats?.atk || this.getStats().atk) * cfg.burstAtkPct / 100));
-    this.playFxSprite?.('fx_crit', mob.sprite.x, mob.sprite.y - 10, 0.9, 0, 300);
-    this.damageMonster(mob, base, false, false, col, '💥 ', true);
-    const ox = mob.sprite.x, oy = mob.sprite.y;
-    const near = (this.monsters || []).filter((m) => m !== mob && m.hp > 0 && m.sprite && !m.isTrainingDummy && Phaser.Math.Distance.Between(m.sprite.x, m.sprite.y, ox, oy) <= cfg.splashRange).slice(0, cfg.splashTargets);
-    for (const t of near) this.damageMonster(t, Math.max(1, Math.round(base * cfg.splashPct / 100)), false, false, col, '💥 ', true);
-    this.spawnFloatingText?.(ox, oy - 60, '元素共振！', col, 14);
-    this.callbacks.onArcEvent?.('burst', this._arcCtx(mob));
+  _getSysCombat() {
+    if (!this.sysCombat) this.sysCombat = new SysCombatBridge(this);
+    return this.sysCombat;
   }
 
-  // 穿越重構：擊殺類系統效果（擊殺連鎖、連鎖閃電核）。res 來自 sysEmit(onKill)；旗標關閉時不會被呼叫
-  applySysKillEffects(res, deadMob, stats) {
-    if (!res) return;
-    const now = this.time.now;
-    if (res.killChain) {
-      const kc = res.killChain;
-      this._kcStacks = now < (this._kcUntil || 0) ? Math.min(kc.maxStacks, (this._kcStacks || 0) + 1) : 1;
-      this._kcUntil = now + kc.windowMs; this._kcPct = this._kcStacks * kc.perStackPct;
-    }
-    if (res.minion) this.spawnSysSummon('minion', res.minion, deadMob);
-    if (res.chain) {
-      const ox = deadMob?.sprite?.x ?? this.hero.x, oy = deadMob?.sprite?.y ?? this.hero.y;
-      const targets = (this.monsters || []).filter((m) => m !== deadMob && m.hp > 0 && m.sprite && !m.isTrainingDummy)
-        .sort((a, b) => Phaser.Math.Distance.Between(a.sprite.x, a.sprite.y, ox, oy) - Phaser.Math.Distance.Between(b.sprite.x, b.sprite.y, ox, oy)).slice(0, res.chain.targets);
-      const dmg = Math.max(1, Math.round((stats?.atk || this.getStats().atk) * res.chain.atkPct / 100));
-      for (const t of targets) {
-        this.spawnLightningSprite(ox, oy - 12, t.sprite.x, t.sprite.y - 12);
-        this.damageMonster(t, dmg, false, false, '#60a5fa', '⚡連鎖 ', true);
-      }
-    }
-  }
-
-  // 穿越重構：召喚類系統（自律砲台、暗影隨從）。cfg 來自掛鉤；全場同種類最多 cfg.cap 個
-  // V392 S3：系統升階事件的情境（章節、精英／首領、暴擊、低血量、來源、場上隨從／砲台數）
-  _arcCtx(m) {
-    const st = this.getState();
-    const nm = m?._lastSrcName || '';
-    const pf = m?._lastPrefix || '';
-    const sm = this._sysSummons || [];
-    return {
-      chapter: Math.max(1, Math.ceil(((m && m.stage) || st?.stage || 1) / 10)),
-      elite: !!(m && (m.isMiniBoss || m.isElite || m.isRare)), boss: !!(m && m.isBoss),
-      crit: !!(m && m._lastCrit), lowHp: this.playerMaxHp > 0 && this.playerHp / this.playerMaxHp < 0.35,
-      minion: pf === '👻 ', turret: pf === '🔫 ', burst: pf === '💥 ',
-      xpBurst: (() => { const xb = st?.isekai?.xpbank; return !!(xb && xb.pct > 0 && xb.until > Date.now()); })(),
-      echo: (this._echoStacks || 0) > 0 && this._echoChapter === Math.max(1, Math.ceil(((m && m.stage) || st?.stage || 1) / 10)),   // V393：殘響增傷中（委託「反殺」用）
-      skill: !!nm && !['普通攻擊', '點擊攻擊'].includes(nm) && !/DoT|召喚物/.test(nm),
-      lifeMs: m && m._spawnedAt ? Date.now() - m._spawnedAt : null,
-      minions: sm.filter((e) => e.kind === 'minion').length, turrets: sm.filter((e) => e.kind === 'turret').length, clones: sm.filter((e) => e.kind === 'clone').length,
-    };
-  }
-
-  spawnSysSummon(kind, cfg, nearMob = null) {
-    this._sysSummons = this._sysSummons || [];
-    if (this._sysSummons.filter((e) => e.kind === kind).length >= cfg.cap) return false;
-    const x = kind === 'turret' ? this.hero.x + (this._sysSummons.some((e) => e.kind === 'turret') ? 56 : -56) : kind === 'clone' ? this.hero.x + 64 : (nearMob?.sprite?.x ?? this.hero.x);
-    const y = kind === 'turret' ? this.hero.y + 24 : kind === 'clone' ? this.hero.y - 4 : (nearMob?.sprite?.y ?? this.hero.y);
-    const tint = kind === 'turret' ? 0xf59e0b : kind === 'clone' ? 0x67e8f9 : 0x8b5cf6;
-    const glow = this.add.image(x, y - 10, 'fx_glow').setTint(tint).setScale(kind === 'turret' ? 0.7 : kind === 'clone' ? 0.9 : 0.55).setAlpha(0.9).setBlendMode(Phaser.BlendModes.ADD).setDepth(y + 2);
-    this._sysSummons.push({ kind, cfg, sprite: glow, bornAt: this.time.now, nextAt: this.time.now + 400, off: this._sysSummons.filter((e) => e.kind === kind).length });
-    this.spawnFloatingText(x, y - 40, kind === 'turret' ? '🔫架設砲台' : kind === 'clone' ? '🫥英靈降臨' : '👻暗影隨從', kind === 'clone' ? '#a5f3fc' : '#c4b5fd', 13);
-    this.callbacks.onArcEvent?.(kind === 'turret' ? 'turret_deploy' : kind === 'clone' ? 'clone_summon' : 'minion_summon', this._arcCtx(null));
-    return true;
-  }
-
-  updateSysSummons(time) {
-    const stats = this.getStats();
-    for (let i = this._sysSummons.length - 1; i >= 0; i--) {
-      const e = this._sysSummons[i];
-      if (time - e.bornAt >= e.cfg.lifeMs || !e.sprite?.active) { e.sprite?.destroy(); this._sysSummons.splice(i, 1); continue; }
-      if (e.kind === 'minion' || e.kind === 'clone') {   // 暗影隨從、英靈分身跟在英雄身邊
-        const tx = this.hero.x + (e.kind === 'clone' ? 64 : (e.off ? 52 : -52)), ty = this.hero.y - 6;
-        e.sprite.x += (tx - e.sprite.x) * 0.08; e.sprite.y += (ty - e.sprite.y) * 0.08; e.sprite.setDepth(e.sprite.y + 2);
-      }
-      e.sprite.setAlpha(0.65 + 0.25 * Math.sin((time - e.bornAt) / 180));
-      if (time < e.nextAt) continue;
-      e.nextAt = time + e.cfg.intervalMs;
-      let best = null, bd = e.cfg.range;
-      for (const m of this.monsters || []) {
-        if (m.hp <= 0 || !m.sprite || m.isTrainingDummy) continue;
-        const d = Phaser.Math.Distance.Between(m.sprite.x, m.sprite.y, e.sprite.x, e.sprite.y);
-        if (d < bd) { bd = d; best = m; }
-      }
-      if (!best) continue;
-      this.spawnLightningSprite(e.sprite.x, e.sprite.y - 6, best.sprite.x, best.sprite.y - 12);
-      this.damageMonster(best, Math.max(1, Math.round(stats.atk * e.cfg.atkPct / 100)), false, false, e.kind === 'turret' ? '#fbbf24' : e.kind === 'clone' ? '#67e8f9' : '#a78bfa', e.kind === 'turret' ? '🔫 ' : e.kind === 'clone' ? '🫥 ' : '👻 ', true);
-    }
-  }
-
-  clearSysSummons() { (this._sysSummons || []).forEach((e) => e.sprite?.destroy()); this._sysSummons = []; }
-
-  // 穿越重構：鏡像雙重詠。把記錄到的技能傷害按目標複製 pct%
-  flushMirror(pct) {
-    const rec = this._mirrorRec; this._mirrorRec = null;
-    if (!rec) return 0;
-    let total = 0;
-    for (const [m, dealt] of rec.hits) {
-      if (!m || m.hp <= 0 || !m.sprite?.active) continue;
-      const d = Math.max(1, Math.round(dealt * pct / 100)); total += d;
-      this.damageMonster(m, d, false, false, '#c4b5fd', '🪞鏡像 ', true, true);
-    }
-    if (total > 0) this.callbacks.onArcEvent?.('mirror', this._arcCtx(null));
-    return total;
-  }
-
-  // 穿越重構：氣運偷竊之手。每隻怪最多一次；一半機率偷到粉塵、一半機率偷到 1 格藥水充能
-  applySysSteal(mob) {
-    mob._stolen = true;
-    this.callbacks.onArcSteal?.(this._arcCtx(mob));
-    const st = this.getState();
-    if (Math.random() < 0.5) {
-      const n = Math.max(1, Math.round(1 + (st?.stage || 1) * 0.4));
-      st.dust = (st.dust || 0) + n;
-      this.spawnFloatingText(this.hero.x, this.hero.y - 100, `🫳偷到 💎×${n}`, '#fde68a', 14);
-    } else {
-      this.addPotionCharge(1);
-      this.spawnFloatingText(this.hero.x, this.hero.y - 100, '🫳偷到 藥水充能', '#fde68a', 14);
-    }
-  }
-
-  // 穿越重構：死亡回溯印記。殘響只在同一章內有效；換章後下一次戰死從 1 層重新開始
-  addDeathEcho(cfg) {
-    const ch = Math.ceil((this.getState()?.stage || 1) / 10);
-    this._echoStacks = this._echoChapter === ch ? Math.min(cfg.maxStacks, (this._echoStacks || 0) + 1) : 1;
-    this._echoChapter = ch; this._echoPct = cfg.perStackPct;
-    this.callbacks.onArcEvent?.('echo', this._arcCtx(null));
-    this.spawnFloatingText(this.hero.x, this.hero.y - 100, `🔁殘響 ×${this._echoStacks}（+${this._echoStacks * cfg.perStackPct}%）`, '#c4b5fd', 15);
-  }
-
-  // 穿越重構：毒霧領域（onTick 每 0.5 秒呼叫一次）
-  applySysMist(mist, stats) {
-    const perTick = Math.max(1, Math.round((stats?.atk || 1) * mist.atkPctPerSec / 100 / 2));
-    for (const m of (this.monsters || []).slice()) {
-      if (m.hp <= 0 || !m.sprite || m.isTrainingDummy) continue;
-      if (Phaser.Math.Distance.Between(m.sprite.x, m.sprite.y, this.hero.x, this.hero.y) > mist.radius) continue;
-      this.damageMonster(m, m.isBoss || m.isMiniBoss ? Math.max(1, Math.round(perTick * mist.bossMult)) : perTick, false, false, '#84cc16', '☠', true);
-    }
-  }
+  // ===== 穿越開局系統戰場實體（委派至 SysCombatBridge） =====
+  applyResonance(mob, stats, cfg) { return this._getSysCombat().applyResonance(mob, stats, cfg); }
+  applySysKillEffects(res, deadMob, stats) { return this._getSysCombat().applySysKillEffects(res, deadMob, stats); }
+  _arcCtx(m) { return this._getSysCombat()._arcCtx(m); }
+  spawnSysSummon(kind, cfg, nearMob = null) { return this._getSysCombat().spawnSysSummon(kind, cfg, nearMob); }
+  updateSysSummons(time) { return this._getSysCombat().updateSysSummons(time); }
+  clearSysSummons() { return this._getSysCombat().clearSysSummons(); }
+  flushMirror(pct) { return this._getSysCombat().flushMirror(pct); }
+  applySysSteal(mob) { return this._getSysCombat().applySysSteal(mob); }
+  addDeathEcho(cfg) { return this._getSysCombat().addDeathEcho(cfg); }
+  applySysMist(mist, stats) { return this._getSysCombat().applySysMist(mist, stats); }
 
   updateProjectiles(dt, stats) {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
@@ -3820,176 +3690,15 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  updatePetCompanion(time) {
-    if (!this.petBuddy || !this.hero) return;
-    const st = this.getState?.();
-    const pet = getPetDef(st?.equippedPetId);
-    if (!pet) {
-      this.petBuddy.setVisible(false);
-      this.petAura?.setVisible(false);
-      this.petShadow?.setVisible(false);
-      this.petLabel?.setVisible(false);
-      this._lastBattlePetId = null;
-      return;
-    }
-    const rec = (st?.pets || []).find((x) => x.petId === pet.id);
-    const upg = rec?.upgradeLevel || 0;
-    const rar = getPetRarityMeta(pet.rarity);
-    const sch = PET_SCHOOLS[pet.school] || PET_SCHOOLS.fire;
-    const texKey = `pet_${pet.id}`;
-    if (this.textures.exists(texKey) && this.petBuddy.texture?.key !== texKey) {
-      this.petBuddy.setTexture(texKey);
-    }
-
-    if (this._lastBattlePetId && this._lastBattlePetId !== pet.id) {
-      const burst = this.add.image(this.petBuddy.x, this.petBuddy.y, 'fx_glow').setTint(pet.tint).setScale(0.4).setAlpha(0.95).setBlendMode(Phaser.BlendModes.ADD).setDepth(this.petBuddy.y + 6);
-      this.tweens.add({ targets: burst, scale: 2.4, alpha: 0, duration: 420, onComplete: () => burst.destroy() });
-    }
-    this._lastBattlePetId = pet.id;
-
-    const pickR = getPetPickupRadius(pet, upg);
-    let tx = this.hero.x + (this.heroFlipX ? 54 : -54);
-    let ty = this.hero.y - 18;
-    const nearLoot = this.findNearestGroundLoot?.(this.hero.x, this.hero.y);
-    if (nearLoot && Math.hypot(nearLoot.x - this.hero.x, nearLoot.y - this.hero.y) <= pickR + 30) {
-      tx = nearLoot.x;
-      ty = nearLoot.y - 10;
-    }
-
-    const nx = Phaser.Math.Linear(this.petBuddy.x, tx, 0.13);
-    const ny = Phaser.Math.Linear(this.petBuddy.y, ty, 0.13);
-    const stepX = nx - this.petBuddy.x;
-    const moveSpd = Math.hypot(stepX, ny - this.petBuddy.y);
-    const moving = moveSpd > 0.5;
-    const bob = moving ? Math.abs(Math.sin(time * 0.017)) * 10 : Math.sin(time * 0.0055) * 5;
-    const sxScale = moving ? 0.46 * (1.07 - Math.abs(Math.sin(time * 0.017)) * 0.1) : 0.46 * (1 + Math.sin(time * 0.0055) * 0.04);
-    const syScale = moving ? 0.46 * (0.93 + Math.abs(Math.sin(time * 0.017)) * 0.12) : 0.46 * (1 - Math.sin(time * 0.0055) * 0.04);
-    const flip = Math.abs(stepX) > 0.4 ? (stepX < 0) : this.heroFlipX;
-    const tilt = moving ? Phaser.Math.Clamp(stepX * 0.045, -0.24, 0.24) : Math.sin(time * 0.003) * 0.04;
-
-    this.petBuddy.setVisible(true).setScale(sxScale, syScale).setFlipX(flip).setRotation(tilt).setPosition(nx, ny - bob).setDepth(ny + 2);
-    this.petShadow?.setVisible(true).setPosition(nx, ny + 28).setScale(0.62 - bob * 0.012, 0.24).setDepth(2);
-    this.petAura?.setVisible(true).setTint(pet.tint).setPosition(nx, ny - bob + 4).setScale(0.9 + Math.sin(time * 0.009) * 0.15).setAlpha(moving ? 0.45 : 0.28).setDepth(ny + 1);
-    this.petLabel?.setVisible(true).setText(`${pet.name}${upg > 0 ? ` +${upg}` : ''}`).setColor(rar.color).setPosition(nx, ny - bob - 32).setDepth(ny + 4);
-
-    if (moving && time >= (this._petTrailAt || 0)) {
-      this._petTrailAt = time + 90;
-      const pt = this.add.image(nx, ny - bob + 6, 'fx_glow').setTint(pet.tint).setScale(0.28).setAlpha(0.68).setBlendMode(Phaser.BlendModes.ADD).setDepth(ny);
-      this.tweens.add({ targets: pt, y: pt.y - 12, scale: 0.05, alpha: 0, duration: 360, onComplete: () => pt.destroy() });
-    }
-
-    if (time >= (this._petAutoAtkAt || 0) && this.monsters?.length) {
-      const target = this.findNearestMonster?.(this.petBuddy.x, this.petBuddy.y);
-      if (target && target.hp > 0 && Math.hypot(target.sprite.x - this.petBuddy.x, target.sprite.y - this.petBuddy.y) <= 460) {
-        this._petAutoAtkAt = time + Math.round(2400 * (this._sysPetCdMult || 1));
-        const stats = this.getStats();
-        const codex = getPetCodexInfo(st?.pets, codexIds(st));
-        const dmg = Math.max(1, Math.round(stats.atk * (0.35 + upg * 0.08) * (1 + codex.bonusPct / 100)));
-        const px = this.petBuddy.x, py = this.petBuddy.y;
-        const bolt = this.add.image(px, py, 'fx_glow').setTint(pet.tint).setScale(0.45).setBlendMode(Phaser.BlendModes.ADD).setDepth(4510);
-        this.tweens.add({
-          targets: bolt,
-          x: target.sprite.x,
-          y: target.sprite.y - 10,
-          duration: 240,
-          onComplete: () => {
-            bolt.destroy();
-            if (target.hp > 0 && target.sprite?.active) {
-              this.spawnPetExclusiveFx(sch, px, py, target.sprite.x, target.sprite.y - 10, pet.tint);
-              this.damageMonster(target, dmg, false, false, sch.color, '🐾');
-            }
-          },
-        });
-      }
-    }
+  _getPetController() {
+    if (!this.petCompanion) this.petCompanion = new PetCompanionController(this);
+    return this.petCompanion;
   }
 
-  spawnPetExclusiveFx(sch, px, py, mx, my, tint) {
-    // 寵物專屬元素特效（完全不借用其他職業招牌技能貼圖）
-    const ring = this.add.circle(mx, my, 12, tint, 0.25).setStrokeStyle(3, tint, 0.95).setBlendMode(Phaser.BlendModes.ADD).setDepth(4515);
-    this.tweens.add({ targets: ring, scale: sch.derivative === 'void_pull' ? 3.2 : 2.6, alpha: 0, duration: 360, onComplete: () => ring.destroy() });
-    const core = this.add.image(mx, my - 6, 'fx_glow').setTint(tint).setScale(1.15).setAlpha(0.9).setBlendMode(Phaser.BlendModes.ADD).setDepth(4516);
-    this.tweens.add({ targets: core, scale: 0.2, alpha: 0, duration: 320, onComplete: () => core.destroy() });
-    if (sch.derivative === 'holy_pillar') {
-      const pil = this.add.rectangle(mx, my - 70, 20, 150, tint, 0.72).setBlendMode(Phaser.BlendModes.ADD).setDepth(4514);
-      this.tweens.add({ targets: pil, scaleX: 0.1, alpha: 0, duration: 360, onComplete: () => pil.destroy() });
-    } else if (sch.derivative === 'chain_arc') {
-      const g = this.add.graphics().setDepth(4516);
-      g.lineStyle(3, tint, 0.95);
-      g.beginPath();
-      g.moveTo(px, py);
-      g.lineTo((px + mx) / 2 + Phaser.Math.Between(-18, 18), (py + my) / 2 + Phaser.Math.Between(-18, 18));
-      g.lineTo(mx, my - 8);
-      g.strokePath();
-      this.tweens.add({ targets: g, alpha: 0, duration: 240, onComplete: () => g.destroy() });
-    }
-  }
-
-  triggerPetSkillDerivative(aimX, aimY) {
-    const st = this.getState?.();
-    const pet = getPetDef(st?.equippedPetId);
-    if (!pet || !this.hero || !this.monsters) return;
-    const now = this.time?.now || 0;
-    if (now < (this._lastPetProcAt || 0)) return;
-    this._lastPetProcAt = now + 420;
-
-    const stats = this.getStats();
-    const sch = PET_SCHOOLS[pet.school] || PET_SCHOOLS.fire;
-    const petRec = (st?.pets || []).find((x) => x.petId === pet.id);
-    const petUpg = petRec?.upgradeLevel || 0;
-    const petUpgMult = petEnhanceMult(petUpg);
-    const codex = getPetCodexInfo(st?.pets, codexIds(st));
-    const extraHits = petUpg >= 16 ? 4 : (petUpg >= 10 ? 3 : (petUpg >= 8 ? 2 : (petUpg >= 6 ? 1 : 0)));
-    const dmg = Math.max(1, Math.round(stats.atk * (pet.dmgMult || 0.45) * petUpgMult * (1 + codex.bonusPct / 100) * (stats.skillDmgMult || 1)));
-    const alive = this.monsters.filter((m) => m.hp > 0);
-    if (!alive.length) return;
-
-    if (this.petAura) {
-      this.tweens.add({ targets: this.petAura, scale: 1.85, alpha: 0.85, duration: 180, yoyo: true });
-    }
-    const px = this.petBuddy?.x ?? this.hero.x;
-    const py = this.petBuddy?.y ?? this.hero.y;
-
-    const targets = alive
-      .map((m) => ({ m, d: Math.hypot(m.sprite.x - this.hero.x, m.sprite.y - this.hero.y) }))
-      .sort((a, b) => a.d - b.d)
-      .slice(0, (pet.bonusHits || 2) + extraHits)
-      .map((x) => x.m);
-
-    for (const tm of targets) {
-      const mx = tm.sprite.x, my = tm.sprite.y;
-      const trail = this.add.image(px, py, 'fx_glow').setTint(pet.tint).setScale(0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(4512);
-      this.tweens.add({ targets: trail, x: mx, y: my - 10, scale: 0.15, alpha: 0, duration: 220, onComplete: () => trail.destroy() });
-
-      if (sch.derivative === 'fire_wave') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my - 10, pet.tint);
-        this.damageMonster(tm, dmg, true, false, sch.color, '🔥');
-      } else if (sch.derivative === 'chain_arc') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my - 10, pet.tint);
-        this.damageMonster(tm, dmg, true, false, sch.color, '⚡');
-      } else if (sch.derivative === 'frost_nova') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my, pet.tint);
-        tm.chilledUntil = Math.max(tm.chilledUntil || 0, now + 2200);
-        this.damageMonster(tm, dmg, true, false, sch.color, '❄️');
-      } else if (sch.derivative === 'shadow_bolt') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my - 8, pet.tint);
-        this.damageMonster(tm, dmg, true, false, sch.color, '🦇');
-      } else if (sch.derivative === 'holy_pillar') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my, pet.tint);
-        this.damageMonster(tm, dmg, true, false, sch.color, '✨');
-      } else if (sch.derivative === 'void_pull') {
-        this.spawnPetExclusiveFx(sch, px, py, mx, my, pet.tint);
-        if (!tm.isTrainingDummy) {
-          tm.sprite.x = Phaser.Math.Linear(tm.sprite.x, targets[0].sprite.x, 0.32);
-          tm.sprite.y = Phaser.Math.Linear(tm.sprite.y, targets[0].sprite.y, 0.32);
-        }
-        this.damageMonster(tm, dmg, true, false, sch.color, '🌌');
-      }
-    }
-    if (sch.derivative === 'holy_pillar' && pet.bonusHits >= 2) {
-      this.healHero?.(Math.max(1, Math.round(stats.maxHp * (pet.bonusHits * 0.01))));
-    }
-  }
+  // ===== 寵物夥伴戰鬥跟隨與衍生連攜（委派至 PetCompanionController） =====
+  updatePetCompanion(time) { return this._getPetController().updatePetCompanion(time); }
+  spawnPetExclusiveFx(sch, px, py, mx, my, tint) { return this._getPetController().spawnPetExclusiveFx(sch, px, py, mx, my, tint); }
+  triggerPetSkillDerivative(aimX, aimY) { return this._getPetController().triggerPetSkillDerivative(aimX, aimY); }
 
   _getLootController() {
     if (!this.lootField) this.lootField = new LootFieldController(this, { mapWidth: MAP_W, mapHeight: MAP_H });
