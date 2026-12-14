@@ -1,5 +1,5 @@
 // V382 穿越重構：開局系統註冊表。資料在 src/data/systems/index.js；效果實作之後以 registerImpl 掛上。
-import { SYSTEMS, HOOKS } from '../data/systems/index.js?v=399';
+import { SYSTEMS, HOOKS } from '../data/systems/index.js?v=400';
 
 const BY_ID = new Map(SYSTEMS.map((s) => [s.id, s]));
 const IMPLS = new Map();

@@ -1,15 +1,15 @@
 // V382 穿越重構：遊戲端使用的單一入口。各處只要 sysEmit(state, 'onKill', ctx)：
 // 旗標關閉、沒有開局系統、或系統沒實作該掛鉤時，回傳 null，行為與 V380 相同。
-import { createHookBus } from './hookBus.js?v=399';
-import { isFeatureOn } from '../config/featureFlags.js?v=399';
-import './impl/firstBatch.js?v=399';
-import './impl/secondBatch.js?v=399';
-import './impl/thirdBatch.js?v=399';
-import './impl/fourthBatch.js?v=399';
-import './impl/fifthBatch.js?v=399';
-import './impl/sixthBatch.js?v=399';
-import './impl/storyBatch.js?v=399';
-import './impl/storyBatch2.js?v=399';
+import { createHookBus } from './hookBus.js?v=400';
+import { isFeatureOn } from '../config/featureFlags.js?v=400';
+import './impl/firstBatch.js?v=400';
+import './impl/secondBatch.js?v=400';
+import './impl/thirdBatch.js?v=400';
+import './impl/fourthBatch.js?v=400';
+import './impl/fifthBatch.js?v=400';
+import './impl/sixthBatch.js?v=400';
+import './impl/storyBatch.js?v=400';
+import './impl/storyBatch2.js?v=400';
 
 export const bus = createHookBus();
 

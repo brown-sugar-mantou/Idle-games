@@ -1,20 +1,20 @@
-import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=399';
-import { generateLoot } from './lootGen.js?v=399';
-import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=399';
-import { sanitizeGrowth } from './growth.js?v=399';
-import { sanitizeQuests } from './quests.js?v=399';
-import { sanitizeLogin } from './loginReward.js?v=399';
-import { sanitizeGuide } from './guide.js?v=399';
-import { sanitizeRecords } from './leaderboard.js?v=399';
-import { sanitizeDeath } from './deathLogic.js?v=399';
-import { sanitizeStory } from './story.js?v=399';
-import { sanitizeManual } from './bossPhases.js?v=399';
-import { sanitizeCodex } from './codex.js?v=399';
-import { sanitizeInstanceStats } from './instances.js?v=399';
-import { BALANCE } from '../data/balance.js?v=399';
-import { sysEmit } from '../systems/runtime.js?v=399';
-import { ensureRunes } from './runeSystem.js?v=399';
-import { localSaveKey } from './saveSlot.js?v=399';
+import {createWaveSquad, calcLevelGapExpMult } from '../data/monsters.js?v=400';
+import { generateLoot } from './lootGen.js?v=400';
+import { ensureDropFilter, defaultDropFilter } from './lootRules.js?v=400';
+import { sanitizeGrowth } from './growth.js?v=400';
+import { sanitizeQuests } from './quests.js?v=400';
+import { sanitizeLogin } from './loginReward.js?v=400';
+import { sanitizeGuide } from './guide.js?v=400';
+import { sanitizeRecords } from './leaderboard.js?v=400';
+import { sanitizeDeath } from './deathLogic.js?v=400';
+import { sanitizeStory } from './story.js?v=400';
+import { sanitizeManual } from './bossPhases.js?v=400';
+import { sanitizeCodex } from './codex.js?v=400';
+import { sanitizeInstanceStats } from './instances.js?v=400';
+import { BALANCE } from '../data/balance.js?v=400';
+import { sysEmit } from '../systems/runtime.js?v=400';
+import { ensureRunes } from './runeSystem.js?v=400';
+import { localSaveKey } from './saveSlot.js?v=400';
 
 
 // v329: 存檔結構版本。每次改存檔欄位時 +1，並在 MIGRATIONS 末端加一個「從舊版升到新版」的函式。

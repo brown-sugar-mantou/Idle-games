@@ -1,5 +1,5 @@
 // src/auth/firebase.js (v210) - 嚴格手動登入 + Email/密碼註冊登入 + Google 手動登入 + Cloud Firestore (idle_arpg_saves)
-import { cloudDocId } from '../logic/saveSlot.js?v=399';
+import { cloudDocId } from '../logic/saveSlot.js?v=400';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDUwnKiTdmlJaSLADPxwt4OdLqUpfod0Ck',

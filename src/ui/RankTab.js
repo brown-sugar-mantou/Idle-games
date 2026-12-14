@@ -1,10 +1,10 @@
 // V360：榜單頁（成就視窗「🏆 榜單」分頁與議事廳「榜單」頁共用）。
 //   🌐 線上榜單：五個榜的前 50 名、自己的名次；連不上／沒登入／規則未開通時安靜降級並說明原因
 //   📒 個人紀錄：只在本機看，永遠可用
-import { BOARDS, BOARD_BY_ID, LB_TOP_N } from '../data/leaderboard.js?v=399';
-import { personalRows, arrangeBoard, fmtBoardValue, sanitizeRecords } from '../logic/leaderboard.js?v=399';
-import { fetchLeaderboard, fetchMyRank, leaderboardState, removeMyLeaderboard } from '../auth/firebase.js?v=399';
-import { lbOptIn, setLbOptIn } from '../net/lbSync.js?v=399';
+import { BOARDS, BOARD_BY_ID, LB_TOP_N } from '../data/leaderboard.js?v=400';
+import { personalRows, arrangeBoard, fmtBoardValue, sanitizeRecords } from '../logic/leaderboard.js?v=400';
+import { fetchLeaderboard, fetchMyRank, leaderboardState, removeMyLeaderboard } from '../auth/firebase.js?v=400';
+import { lbOptIn, setLbOptIn } from '../net/lbSync.js?v=400';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CLASS_ICON = { warrior: '⚔️', paladin: '🛡️', mage: '🔮', necro: '💀', assassin: '🗡️', ranger: '🏹' };

@@ -1,4 +1,4 @@
-import { BALANCE } from './balance.js?v=399';
+import { BALANCE } from './balance.js?v=400';
 // V331：深淵階級。階級由 main.js 在讀檔／換階時設定，所有怪物生成（戰鬥、無盡塔、離線收益估算）都吃同一個階級
 let ACTIVE_TIER = 0;
 export function setActiveTier(t) {

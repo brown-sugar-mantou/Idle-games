@@ -1,7 +1,7 @@
 // V397 S6 第 1 批：劇情新系統（屬性等價置換儀、首殺遺物探測儀、英靈分身投影、殺敵淬鍊血刃）。
 // 數值對應 src/data/systems/simModels.js 與 docs/isekai-story-integration.md；階級 tier 0～9 線性成長，封頂值固定。
-import { registerImpl } from '../CheatSystemRegistry.js?v=399';
-import { bloodTotalPct, isChapterBoss } from '../../logic/sysStory.js?v=399';
+import { registerImpl } from '../CheatSystemRegistry.js?v=400';
+import { bloodTotalPct, isChapterBoss } from '../../logic/sysStory.js?v=400';
 
 const lerp = (a, b, tier) => a + (b - a) * Math.max(0, Math.min(9, tier || 0)) / 9;
 

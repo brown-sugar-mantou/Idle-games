@@ -1,6 +1,6 @@
 // V385 M1b 第三批：不需要召喚實體的 4 個系統（掉落／強化／受傷／攻擊）。
 // 數值對應 src/data/systems/simModels.js；階級 tier 0～9 隨章節成長，封頂值固定。
-import { registerImpl } from '../CheatSystemRegistry.js?v=399';
+import { registerImpl } from '../CheatSystemRegistry.js?v=400';
 
 const lerp = (a, b, tier) => a + (b - a) * (Math.max(0, Math.min(9, tier)) / 9);
 

@@ -1,5 +1,5 @@
-import { recordRune } from './codex.js?v=399';
-import { RUNES, RUNE_IDS, RUNE_TIER_MULT, RUNE_MAX_TIER, RUNE_TIER_NAMES, SUPPORT_ROLES } from '../data/runes.js?v=399';
+import { recordRune } from './codex.js?v=400';
+import { RUNES, RUNE_IDS, RUNE_TIER_MULT, RUNE_MAX_TIER, RUNE_TIER_NAMES, SUPPORT_ROLES } from '../data/runes.js?v=400';
 
 // V336 通用符文：背包（bag）與每職業每技能 1 個的裝備（equipped）。符文鍵 = `${符文id}:${階級}`。
 export const RUNE_FUSE_COST = 3;

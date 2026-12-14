@@ -1,7 +1,7 @@
 // V387 M1b 第五批：死亡回溯印記／全能適應／寵物共鳴 的掛鉤實測（純邏輯層；場景效果見 isekai_systems_boot.js）。
 // 用法：node tools/qa/isekai_systems_game5.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

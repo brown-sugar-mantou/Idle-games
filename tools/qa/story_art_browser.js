@@ -33,7 +33,7 @@ const [, , S, BASE] = process.argv;
     }
     ok(!!gotPortrait, `${c.name}：出現 ${c.portrait} 立繪（看過的說話者：${lastWho.join('、')}）`);
     ok(!!gotScene, `${c.name}：背景插圖 ${c.scene}`);
-    const imgsOk = await p.evaluate(async (names) => Promise.all(names.map((u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 0); i.onerror = () => res(false); i.src = u; }))), [`./assets/story/portraits/${c.portrait}.webp?v=399`, `./assets/story/isekai_scenes/${c.scene}.webp?v=399`]);
+    const imgsOk = await p.evaluate(async (names) => Promise.all(names.map((u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth > 0); i.onerror = () => res(false); i.src = u; }))), [`./assets/story/portraits/${c.portrait}.webp?v=400`, `./assets/story/isekai_scenes/${c.scene}.webp?v=400`]);
     ok(imgsOk.every(Boolean), `${c.name}：圖檔載入成功`);
     ok(bad404.length === 0, `${c.name}：沒有 404` + (bad404.length ? '：' + bad404.join(',') : ''));
     const bad = errs.filter((e) => !/firebase|gstatic|googleapis|net::/i.test(e));

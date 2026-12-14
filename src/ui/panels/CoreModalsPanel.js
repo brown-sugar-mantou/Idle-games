@@ -1,6 +1,6 @@
-import { TOWN_SPLASHES } from '../../data/towns/splashes.js?v=399';
-import { CLASSES } from '../../data/classes.js?v=399';
-import { formatNum } from '../../logic/statCalc.js?v=399';
+import { TOWN_SPLASHES } from '../../data/towns/splashes.js?v=400';
+import { CLASSES } from '../../data/classes.js?v=400';
+import { formatNum } from '../../logic/statCalc.js?v=400';
 
 export function openClassModal(ctx, isSwitching = false) {
   const modal = document.getElementById('modal-class');

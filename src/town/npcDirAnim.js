@@ -2,7 +2,7 @@
 // 新圖（<角色>_walk_side／_walk_front／_walk_back、_idle_side／_idle_back）放在獨立的方向圖集
 // atlas_town_npc_dir_chN；沒有新圖的角色或方向，一律退回舊的正面 <角色>_walk／<角色>_idle，
 // 所以新圖可以分批交付，沒交的角色維持現況。
-import { npcFlipX } from './npcFacing.js?v=399';
+import { npcFlipX } from './npcFacing.js?v=400';
 
 export function dirAtlasKey(npcAtlasKey) {
   return npcAtlasKey.replace('town_npc_atlas_', 'town_npc_dir_atlas_');

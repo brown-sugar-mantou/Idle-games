@@ -1,6 +1,6 @@
 // v266: MAGE 職業獨立戰鬥模組（抽離自 BattleScene.js，透過 prototype 零開銷掛接）
 // v321: 補上漏掉的 import（arcane_orb／void_beam／mana_overload／icicle_rain 施放時會因 MAGE_SKILLS 未定義而拋錯）
-import { MAGE_SKILLS } from '../../data/mageSkills.js?v=399';
+import { MAGE_SKILLS } from '../../data/mageSkills.js?v=400';
 const MAP_W = 4096;
 const MAP_H = 2304;
 

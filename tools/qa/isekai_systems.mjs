@@ -1,7 +1,7 @@
 // V382 M1 地基（V398 S6 擴充）：開局系統資料檢查與抽取規則（基礎 30 ＋ S6 劇情新增 8＝38 個）。用法：node tools/qa/isekai_systems.mjs <專案根>
 import { pathToFileURL } from 'node:url';
 const root = process.argv[2];
-const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=399';
+const u = (p) => pathToFileURL(`${root}/${p}`).href + '?v=400';
 const { SYSTEMS, HOOKS } = await import(u('src/data/systems/index.js'));
 const reg = await import(u('src/systems/CheatSystemRegistry.js'));
 const dr = await import(u('src/logic/systemDraw.js'));

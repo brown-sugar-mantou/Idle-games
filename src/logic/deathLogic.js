@@ -5,7 +5,7 @@
 //   autoRetreat  卡關時是否自動退一關（預設開）
 //   retreatFrom  上次自動退關前所在的關卡（面板上「回去再試」用，0＝沒有）
 // 原則：放置遊戲不重罰。死亡只會「回到本關第 1 波」，連續卡關時退一關停在那裡刷（關卡不會自動前進，所以退了就會一直刷到玩家自己再選關）。
-import { betterGear, cheapestUpgrade } from './advisor.js?v=399';
+import { betterGear, cheapestUpgrade } from './advisor.js?v=400';
 
 export const DEATH_LOG_MAX = 10;
 export const RETREAT_AFTER = 3;                 // 同一關連續死亡幾次就退關

@@ -3,8 +3,8 @@
 //
 // 座標系：世界像素（預設 3072×1920）。多邊形 [[x,y],...]。
 // 英雄位置＝精靈中心；腳底（地面接觸點）＝ (x, y + hero.footOff)。所有地形、地基多邊形都在「地面座標」上。
-import { pointInPoly, circleHitsPoly, distToPolyEdge, isoDiamond, movePoly, polyBBox, pushOutOfPoly } from './townGeom.js?v=399';
-import { buildNavGrid, clearanceMap, reachableFrom, cellOf, walkableCell } from './townNav.js?v=399';
+import { pointInPoly, circleHitsPoly, distToPolyEdge, isoDiamond, movePoly, polyBBox, pushOutOfPoly } from './townGeom.js?v=400';
+import { buildNavGrid, clearanceMap, reachableFrom, cellOf, walkableCell } from './townNav.js?v=400';
 
 export const LAYOUT_VERSION = 1;
 export const TIERS = {

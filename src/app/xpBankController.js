@@ -3,9 +3,9 @@
  * V398 S6 經驗蓄能壓級鎖控制器：上鎖／解鎖、狀態檢視與爆發到期檢查。
  */
 
-import { isFeatureOn } from '../config/featureFlags.js?v=399';
-import { getExpToNext } from '../logic/statCalc.js?v=399';
-import { bankRelease, bankFill, XP_BANK } from '../logic/sysStory2.js?v=399';
+import { isFeatureOn } from '../config/featureFlags.js?v=400';
+import { getExpToNext } from '../logic/statCalc.js?v=400';
+import { bankRelease, bankFill, XP_BANK } from '../logic/sysStory2.js?v=400';
 
 export function toggleXpBank(state, callbacks = {}) {
   const iso = state?.isekai;

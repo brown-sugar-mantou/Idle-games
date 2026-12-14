@@ -1,7 +1,7 @@
 // V398 S6 第 2 批：幸運累積簽到機／點石成金煉成陣／元素異常共振／經驗蓄能壓級鎖 的邏輯實測。
 // 用法：node tools/qa/isekai_story2.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

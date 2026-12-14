@@ -1,6 +1,6 @@
 // V391 S2a：存檔槽。傳統（槽0）與穿越重構（槽1）互不覆蓋。用法：node tools/qa/isekai_slot.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const store = {};
 globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; }, get length() { return Object.keys(store).length; }, key: (i) => Object.keys(store)[i] ?? null };
 globalThis.location = { search: '' };

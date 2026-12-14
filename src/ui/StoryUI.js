@@ -1,10 +1,10 @@
 // V363：主線的畫面層（全是 DOM）：對白框（打字機、跳過、已看過）、左側追蹤列、任務日誌、完成提示。
 // 狀態全在 logic/story.js；❗／❓標記與巡路由 TownScene（storyMark／guideFind／guideWalkTo）。
-import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=399';
-import { formatStory } from '../logic/storyText.js?v=399';
-import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=399';
-import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=399';
-import { ART, artUrl } from '../data/story/art.js?v=399';
+import { ensureStory, advanceStory, talkTo, nextDialogue, ackDialogue, storyFocus, storyList, loreCount, chapterDoneCount, noteEvent } from '../logic/story.js?v=400';
+import { formatStory } from '../logic/storyText.js?v=400';
+import { CHAPTERS, QUEST_BY_ID, LORE, LORE_TOTAL } from '../data/story/index.js?v=400';
+import { STORY_NPCS, npcKeyOf, npcTown } from '../data/story/npcs.js?v=400';
+import { ART, artUrl } from '../data/story/art.js?v=400';
 
 const CSS = `
 #story-dialog{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8800;width:min(820px,95vw);display:flex;background:linear-gradient(180deg,rgba(26,20,34,.98),rgba(10,9,16,.99));border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 12px 44px rgba(0,0,0,.75),0 0 36px rgba(167,139,250,.35);color:#ece6f7;font-family:'Noto Sans TC',sans-serif;animation:sdIn .3s ease-out;}
@@ -206,7 +206,7 @@ export class StoryUI {
 
   async _portrait(npc) {
     if (!npc) return '';
-    if (npc.portrait) return `background-image:url('${npc.portrait}?v=399');background-size:cover;background-position:50% 6%;`;   // V368：專屬立繪
+    if (npc.portrait) return `background-image:url('${npc.portrait}?v=400');background-size:cover;background-position:50% 6%;`;   // V368：專屬立繪
     const j = await this._atlas(npc.atlas); const f = j && j.frames && j.frames[npc.frame] && j.frames[npc.frame].frame; const sz = j && j.meta && j.meta.size;
     if (!f || !sz) return '';
     const h = 176, s = h / f.h;
@@ -393,11 +393,11 @@ export class StoryUI {
     };
     const s = st.playStats.story;
     const lore = Object.keys(s.lore).map((id) => LORE[id]).filter(Boolean);
-    this.jr.innerHTML = `<div class="sj" style="--sjbg:url('./assets/story/ui/journal_bg.webp?v=399')"><h2><span>📜 主線日誌</span><button type="button" class="sj-x" data-sj-x>關閉（Esc）</button></h2>
+    this.jr.innerHTML = `<div class="sj" style="--sjbg:url('./assets/story/ui/journal_bg.webp?v=400')"><h2><span>📜 主線日誌</span><button type="button" class="sj-x" data-sj-x>關閉（Esc）</button></h2>
       ${s.titles.length ? `<div style="font-size:13px;color:#d7cdb6;">稱號：${s.titles.map((t) => `【${esc(t)}】`).join(' ')}</div>` : ''}
       ${CHAPTERS.map(chap).join('')}
       <h3><img class="sj-ico" alt="" src="${artUrl('ui', 'icon_lore')}">世界之書　<small>${loreCount(st)} / ${LORE_TOTAL}</small></h3>
-      <div class="sj-map" style="background-image:url('./assets/story/map/ring.webp?v=399')"></div>
+      <div class="sj-map" style="background-image:url('./assets/story/map/ring.webp?v=400')"></div>
       ${lore.length ? lore.map((l) => { const m = /^frag_ch(\d+)_([abc])$/.exec(l.id), fid = m ? `ch${m[1]}_${'abc'.indexOf(m[2]) + 1}` : ''; return `<div class="sj-lore">${fid && ART.frags.includes(fid) ? `<img class="fr" alt="" src="${artUrl('fragments', fid)}">` : ''}<b>〈${esc(l.title)}〉</b><br>${esc(l.text)}</div>`; }).join('') : '<div style="font-size:13px;color:#9a8f78;">還沒有找到任何碎片。完成主線任務會得到傳說碎片。</div>'}
     </div>`;
     this.jr.classList.remove('hidden');

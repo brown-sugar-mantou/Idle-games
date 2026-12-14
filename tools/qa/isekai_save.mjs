@@ -1,6 +1,6 @@
 // V381 穿越重構 M0：存檔 v2→v3 遷移與 isekai 欄位防呆。用法：node tools/qa/isekai_save.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const store = {};
 globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 const m = await import(pathToFileURL(`${root}/src/logic/saveSystem.js`).href + `?v=${ver}`);

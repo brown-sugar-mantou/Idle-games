@@ -1,6 +1,6 @@
 // V382 M1b：第一批接進遊戲的 3 個代表系統（戰鬥型、經濟型、強化型）。
 // 數值對應 src/data/systems/simModels.js 與 docs/isekai-systems-30.md；系統階級（tier 0～9）隨章節成長，封頂值固定。
-import { registerImpl } from '../CheatSystemRegistry.js?v=399';
+import { registerImpl } from '../CheatSystemRegistry.js?v=400';
 
 // 吸血契約（onAttack）：命中吸血，上限 8%
 export const BLOOD_PACT_CAP = 8;

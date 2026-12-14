@@ -3,8 +3,8 @@
  * 多職業獨立檔案與職業進度同步管理器（純 JS，無 DOM／Phaser 依賴）。
  */
 
-import { CLASSES } from '../data/classes.js?v=399';
-import { createInitialState } from '../logic/saveSystem.js?v=399';
+import { CLASSES } from '../data/classes.js?v=400';
+import { createInitialState } from '../logic/saveSystem.js?v=400';
 
 export const HERO_ISOLATED_KEYS = [
   'nickname', 'level', 'exp', 'skillPoints', 'skillTree', 'skillSpecs', 'runes', 'autoCastByClass', 'classMechanic', 'activeKeystone', 'imprintedAspects', 'paragonNodes', 'paragonGlyphs', 'glyphLevels', 'glyphXp', 'codexUnlocked',

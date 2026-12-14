@@ -1,6 +1,6 @@
 // V393 S4：系統委託（systemBounty）。用法：node tools/qa/isekai_bounty.mjs <專案根> <版本號>
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 globalThis.location = { search: '?ff=isekai' };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const imp = (f) => import(pathToFileURL(`${root}/src/${f}`).href + `?v=${ver}`);

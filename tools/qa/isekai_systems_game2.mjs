@@ -1,7 +1,7 @@
 // V383 M1b 第二批：8 個系統（擊殺／受傷／死亡／任務／屬性／每幀／離線／施放）的實測（純邏輯層）。
 // 用法：node tools/qa/isekai_systems_game2.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

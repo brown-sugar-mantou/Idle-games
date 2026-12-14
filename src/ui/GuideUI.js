@@ -3,10 +3,10 @@
 //   提示列（#guide-chip）：引導收合後或引導結束後，一行顯示「下一步」；點擊前往；▾ 可看其他建議、重看引導、縮成 💡
 //   高亮圈（#guide-ring）：圈住要按的介面按鈕
 //   主城內的光圈與路線由 TownScene 的 GuideBeacon 負責（host.getTownScene().guideShow／guideWalkTo）
-import { ensureGuide, advanceGuide, currentGuide, ackGuide, skipStep, skipAllGuide, restartGuide, setGuideCollapsed, guideActive } from '../logic/guide.js?v=399';
-import { computeAdvice } from '../logic/advisor.js?v=399';
-import { loginStatus } from '../logic/loginReward.js?v=399';
-import { GUIDE_PERSONA, GUIDE_STEP_BY_ID } from '../data/guideSteps.js?v=399';
+import { ensureGuide, advanceGuide, currentGuide, ackGuide, skipStep, skipAllGuide, restartGuide, setGuideCollapsed, guideActive } from '../logic/guide.js?v=400';
+import { computeAdvice } from '../logic/advisor.js?v=400';
+import { loginStatus } from '../logic/loginReward.js?v=400';
+import { GUIDE_PERSONA, GUIDE_STEP_BY_ID } from '../data/guideSteps.js?v=400';
 
 const CSS = `
 #guide-dialog{position:fixed;left:50%;bottom:204px;transform:translateX(-50%);z-index:8600;width:min(800px,94vw);display:flex;gap:0;pointer-events:auto;

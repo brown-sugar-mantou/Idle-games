@@ -1,7 +1,7 @@
 // V386 M1b 第四批：擊殺連鎖／連鎖閃電核／毒霧領域／時間減速場 的掛鉤實測（純邏輯層；場景效果見 isekai_systems_boot.js）。
 // 用法：node tools/qa/isekai_systems_game4.mjs <專案根> [版本號]
 import { pathToFileURL } from 'node:url';
-const [root, ver = '399'] = process.argv.slice(2);
+const [root, ver = '400'] = process.argv.slice(2);
 const u = (p) => pathToFileURL(`${root}/${p}`).href + `?v=${ver}`;
 let query = ''; globalThis.location = { get search() { return query; } };
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };

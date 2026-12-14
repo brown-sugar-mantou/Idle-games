@@ -1,9 +1,9 @@
 // V391 S2b：穿越重構開局流程（純邏輯，無 DOM）。
 // 流程：選性別 → 序章 → 抽開局系統（三選一）→ Lv.2／4／6 強制劇本 → Lv.8 覺醒選職業。
 // 狀態全在 state.isekai（見 saveSystem.sanitizeIsekai）；畫面層是 ui/IsekaiSceneUI.js。
-import { isFeatureOn } from '../config/featureFlags.js?v=399';
-import { drawSystemChoices } from './systemDraw.js?v=399';
-import { BASE_ITEMS } from '../data/items.js?v=399';
+import { isFeatureOn } from '../config/featureFlags.js?v=400';
+import { drawSystemChoices } from './systemDraw.js?v=400';
+import { BASE_ITEMS } from '../data/items.js?v=400';
 
 export const AWAKEN_LEVEL = 8;
 export const AWAKEN_CLASSES = ['warrior', 'ranger', 'mage']; // P0 三職

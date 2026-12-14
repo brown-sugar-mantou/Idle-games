@@ -4,8 +4,8 @@
 // - 三張卡至少 2 種分類；至少 1 張「新手友善」
 // - 近 3 輪抽過的系統權重 −50%
 // - 重骰：序號 +1，且排除目前已顯示的三張
-import { SYSTEMS } from '../data/systems/index.js?v=399';
-import { rngFor } from './seededRng.js?v=399';
+import { SYSTEMS } from '../data/systems/index.js?v=400';
+import { rngFor } from './seededRng.js?v=400';
 
 export const LIVE_BATCH = 0; // 目前上線批次：0＝只有常見（15 個）、1＝＋稀有、2＝＋傳說
 export const RARITY_WEIGHT = { 1: 60, 2: 30, 3: 10 };

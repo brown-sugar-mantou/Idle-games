@@ -1,6 +1,6 @@
-import { BASE_ITEMS } from '../../data/items.js?v=399';
-import { equipEnhanceMult } from '../../logic/enhanceSystem.js?v=399';
-import { UniversalTooltip } from '../UniversalTooltip.js?v=399';
+import { BASE_ITEMS } from '../../data/items.js?v=400';
+import { equipEnhanceMult } from '../../logic/enhanceSystem.js?v=400';
+import { UniversalTooltip } from '../UniversalTooltip.js?v=400';
 
 export const STAT_LABELS = {
   atkFlat: '攻擊力',

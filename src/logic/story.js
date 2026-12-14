@@ -3,10 +3,10 @@
 //   done       { 任務id: 完成時間 }      active  { 任務id: { base:{目標序號:基準值}, ev:{事件鍵:1}, ready } }
 //   flags／lore／seen／titles            queue   待播放的對白 [{ id, q }]（只在主城播，戰鬥中不播）
 // 流程：locked → available →（對 giver 說話或自動）active → ready →（對 turnIn 說話或自動）done
-import { QUESTS, QUEST_BY_ID, DIALOGUES, LORE } from '../data/story/index.js?v=399';
-import { STORY_NPCS } from '../data/story/npcs.js?v=399';
-import { codexPct } from './codex.js?v=399';
-import { giveReward, METRICS } from './quests.js?v=399';
+import { QUESTS, QUEST_BY_ID, DIALOGUES, LORE } from '../data/story/index.js?v=400';
+import { STORY_NPCS } from '../data/story/npcs.js?v=400';
+import { codexPct } from './codex.js?v=400';
+import { giveReward, METRICS } from './quests.js?v=400';
 
 const QUEUE_MAX = 20;
 const STATS = {   // 絕對值型目標（支線的傳聞用）

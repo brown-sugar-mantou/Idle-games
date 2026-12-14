@@ -11,7 +11,7 @@ const fs = require('fs');
   const SEED = (!SEEDDIR || SEEDDIR === '-') ? `${ROOT || process.cwd()}/tools/qa/seeds` : SEEDDIR; // 預設用專案內建的各職業種子裝
   const classes = (CLS || 'warrior,ranger,mage,paladin,necro,assassin').split(',');
   const secs = Number(SECS) || 40;
-  const CM = await import(`${ROOT || process.cwd()}/src/logic/classMechanics.js?v=399`);
+  const CM = await import(`${ROOT || process.cwd()}/src/logic/classMechanics.js?v=400`);
   const PRESETS = { warrior: CM.WARRIOR_D4_PRESETS, ranger: CM.RANGER_D4_PRESETS, mage: CM.MAGE_D4_PRESETS, paladin: CM.PALADIN_D4_PRESETS, necro: CM.NECRO_D4_PRESETS, assassin: CM.ASSASSIN_D4_PRESETS };
   const result = {};
   for (const cid of classes) {

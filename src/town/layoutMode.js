@@ -1,7 +1,7 @@
 // V344 主城版面模式：用「版面資料＋融合主圖＋建築模組」重建主城，沿用舊場景的 NPC、互動、導航與 UI。
 // 流程：adaptTownData() 把舊章節資料換成版面座標 → TownScene.create 走 buildLayoutWorld() 建構世界。
 // 碰撞一律走 buildCollision()（地基多邊形、地形多邊形），不再用貼圖像素估碰撞盒。
-import { buildingFootprint } from '../logic/townLayout.js?v=399';
+import { buildingFootprint } from '../logic/townLayout.js?v=400';
 
 /** 多邊形在直線 x 上的最大 y（最前緣）；x 超出範圍就取最近端 */
 export function frontYAt(poly, x) {

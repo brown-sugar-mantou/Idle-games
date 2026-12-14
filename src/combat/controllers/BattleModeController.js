@@ -1,7 +1,7 @@
 // 獨立戰鬥模式控制器（BattleModeController）
 // 負責 V342 副本（週首領／限時挑戰）與無盡深淵爬塔的生命週期、計時更新、機制演繹與撤退；
 // 所有對外檢視欄位（instance / towerMode / towerFloor / towerEndAt / towerClearing / towerSpawned）仍直接保存於 scene。
-import { spawnSingleMonster } from '../../data/monsters.js?v=399';
+import { spawnSingleMonster } from '../../data/monsters.js?v=400';
 
 export class BattleModeController {
   constructor(scene, opts = {}) {

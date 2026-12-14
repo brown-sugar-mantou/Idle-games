@@ -1,7 +1,7 @@
 // 戰場地面掉落物控制器（LootFieldController）
 // 負責掉落光柱生成、點擊鎖定、寵物/英雄磁吸拾取與場上掉落物回收；狀態欄位仍保存於 scene（groundLoot / lootClickTarget）以確保 100% 相容。
-import { RARITIES } from '../../data/items.js?v=399';
-import { getPetDef, getPetPickupRadius } from '../../data/pets.js?v=399';
+import { RARITIES } from '../../data/items.js?v=400';
+import { getPetDef, getPetPickupRadius } from '../../data/pets.js?v=400';
 
 export class LootFieldController {
   constructor(scene, opts = {}) {

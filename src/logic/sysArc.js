@@ -2,10 +2,10 @@
 // 每個開局系統有 8 幕，完成一幕升 1 階（劇情 tier 2～9）。每幕要先達到「等級＋章節」雙門檻才開始計數，
 // 目標達成後 ready＝true，由玩家按下提示才播放該幕並升階（所以離線或戰鬥中達成的幕會自動排隊，不會被打斷）。
 // 引擎階級（system.tier，0～9）＝round(完成幕數 × 9 / 8)，所以滿 8 幕剛好是 9，數值曲線與既有系統上限不變。
-import { isFeatureOn } from '../config/featureFlags.js?v=399';
-import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=399';
-import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=399';
-import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=399';
+import { isFeatureOn } from '../config/featureFlags.js?v=400';
+import { ACT_GATES, ACT_GOALS } from '../data/story/isekai/actGoals.js?v=400';
+import { bountyNote, bountyStreak, bountyCheckState } from './systemBounty.js?v=400';
+import { classNote, classMax, classRollItem, classTakeItem } from './classArc.js?v=400';
 
 export const ACT_COUNT = 8;
 export const engineTierOf = (acts) => Math.max(0, Math.min(9, Math.round(Math.max(0, acts) * 9 / 8)));

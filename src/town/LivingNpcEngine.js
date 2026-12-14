@@ -1,8 +1,8 @@
 // v273: 主城活體 NPC 自然行為狀態機（LivingNpcEngine）
 // 單一控制權同步角色、腳底陰影、頭頂名牌、互動圖示與互動座標，徹底消除雙系統互搶與名牌分離
 
-import { npcGaitStep } from './npcGait.js?v=399';
-import { applyNpcAnim } from './npcDirAnim.js?v=399';
+import { npcGaitStep } from './npcGait.js?v=400';
+import { applyNpcAnim } from './npcDirAnim.js?v=400';
 
 const CLASS_CN = {
   warrior: '狂戰士',
